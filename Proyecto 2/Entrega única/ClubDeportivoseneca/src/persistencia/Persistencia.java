@@ -9,7 +9,7 @@ import global.DatosIniciales;
  * Punto de entrada de la persistencia. Carga los grupos en orden
  * (cada grupo referencia a los anteriores por clave):
  * 1. Personas  2. Deportes y academias  3. Instalaciones, reservas y entrenamiento
- * 4. Partidos (internos, competencias y practicas)  5. Comercio  6. Administracion
+ * 4. Partidos (internos, competencias y practicas)  5. Comercio  6. Administracion  7. Torneos y bonos
  */
 public class Persistencia {
 
@@ -23,6 +23,7 @@ public class Persistencia {
 	private final PersistenciaPartidos partidos = new PersistenciaPartidos();
 	private final PersistenciaComercio comercio = new PersistenciaComercio();
 	private final PersistenciaAdministracion administracion = new PersistenciaAdministracion();
+	private final PersistenciaTorneos torneos = new PersistenciaTorneos();
 
 	//Constructor
 	public Persistencia(String carpeta) {
@@ -50,6 +51,7 @@ public class Persistencia {
 		partidos.cargar(club, carpeta);
 		comercio.cargar(club, carpeta);
 		administracion.cargar(club, carpeta);
+		torneos.cargar(club, carpeta);
 		return club;
 	}
 
@@ -63,6 +65,7 @@ public class Persistencia {
 		partidos.salvar(club, carpeta);
 		comercio.salvar(club, carpeta);
 		administracion.salvar(club, carpeta);
+		torneos.salvar(club, carpeta);
 	}
 
 	//Si ya hay datos guardados los carga; si no, crea el club con los datos iniciales

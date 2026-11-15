@@ -20,7 +20,7 @@ import personas.Socio;
 /**
  * productos.txt:          TIENDA;nombre;precio;activo;categoria | CAFETERIA;nombre;precio;activo;bebidaCaliente;alergenos
  * existencias.txt:        articulo;ubicacion;cantidad
- * ventas.txt:             id;TIENDA;fecha;comprador;puntosRedimidos;codigo;porcentajeDescuento | id;CAFETERIA;fecha;comprador;puntosRedimidos;porcentajePropina
+ * ventas.txt:             id;TIENDA;fecha;comprador;puntosRedimidos;codigo;porcentajeDescuento | id;CAFETERIA;fecha;comprador;puntosRedimidos;porcentajePropina;porcentajeDescuento
  * detalles_venta.txt:     idVenta;producto;cantidad;precioUnitario
  * bebidas_calientes.txt:  loginSocio;fecha
  * Los puntos de fidelidad no se guardan: se calculan con las ventas.
@@ -67,7 +67,9 @@ public class PersistenciaComercio {
 				ArchivoTexto.exigirCampos(c, 7);
 				venta = new VentaTienda(c[0], fecha, comprador, c[5], Integer.parseInt(c[6]), puntos);
 			} else if (c[1].equals("CAFETERIA")) {
-				venta = new VentaCafeteria(c[0], fecha, comprador, puntos, Integer.parseInt(c[5]));
+				//el porcentaje de descuento (bono de torneo) es opcional en archivos anteriores
+				int descuento = c.length > 6 ? Integer.parseInt(c[6]) : 0;
+				venta = new VentaCafeteria(c[0], fecha, comprador, puntos, Integer.parseInt(c[5]), descuento);
 			} else {
 				throw new IllegalArgumentException("tipo de venta desconocido: " + c[1]);
 			}
@@ -114,7 +116,7 @@ public class PersistenciaComercio {
 			} else {
 				VentaCafeteria vc = (VentaCafeteria) v;
 				ventas.add(ArchivoTexto.unir(vc.getId(), "CAFETERIA", vc.getFecha(), vc.getComprador().getLogin(),
-						vc.getPuntosRedimidos(), vc.getPorcentajePropina()));
+						vc.getPuntosRedimidos(), vc.getPorcentajePropina(), vc.getPorcentajeDescuento()));
 			}
 			for (DetalleVenta d : v.getDetalles()) {
 				detalles.add(ArchivoTexto.unir(v.getId(), d.getProducto().getNombre(), d.getCantidad(), d.getPrecioUnitario()));
@@ -128,7 +130,7 @@ public class PersistenciaComercio {
 
 		ArchivoTexto.escribir(new File(carpeta, PRODUCTOS), "TIENDA;nombre;precio;activo;categoria | CAFETERIA;nombre;precio;activo;bebidaCaliente;alergenos", productos);
 		ArchivoTexto.escribir(new File(carpeta, EXISTENCIAS), "articulo;ubicacion;cantidad", existencias);
-		ArchivoTexto.escribir(new File(carpeta, VENTAS), "id;TIENDA;fecha;comprador;puntosRedimidos;codigo;porcentajeDescuento | id;CAFETERIA;fecha;comprador;puntosRedimidos;porcentajePropina", ventas);
+		ArchivoTexto.escribir(new File(carpeta, VENTAS), "id;TIENDA;fecha;comprador;puntosRedimidos;codigo;porcentajeDescuento | id;CAFETERIA;fecha;comprador;puntosRedimidos;porcentajePropina;porcentajeDescuento", ventas);
 		ArchivoTexto.escribir(new File(carpeta, DETALLES), "idVenta;producto;cantidad;precioUnitario", detalles);
 		ArchivoTexto.escribir(new File(carpeta, BEBIDAS), "loginSocio;fecha", bebidas);
 	}

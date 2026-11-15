@@ -9,14 +9,17 @@ import global.Club;
 import personas.Administrador;
 import personas.Empleado;
 import personas.Entrenador;
+import personas.Estudiante;
+import personas.Externo;
 import personas.Fisioterapeuta;
 import personas.Persona;
+import personas.Registrado;
 import personas.Rol;
 import personas.Socio;
 
 /**
  * personas.txt: ROL;nombre;login;password;activo;extra
- * extra = fecha de nacimiento (socio) o codigo de descuento (empleado).
+ * extra = fecha de nacimiento (socio), codigo de descuento (empleado) o correo (estudiante y externo).
  */
 public class PersistenciaPersonas {
 
@@ -42,6 +45,12 @@ public class PersistenciaPersonas {
 			case FISIOTERAPEUTA:
 				persona = new Fisioterapeuta(nombre, login, password, extra);
 				break;
+			case ESTUDIANTE:
+				persona = new Estudiante(nombre, login, password, extra);
+				break;
+			case EXTERNO:
+				persona = new Externo(nombre, login, password, extra);
+				break;
 			default:
 				persona = new Administrador(nombre, login, password);
 			}
@@ -60,10 +69,12 @@ public class PersistenciaPersonas {
 				extra = ((Socio) p).getFechaNacimiento().toString();
 			} else if (p instanceof Empleado) {
 				extra = ((Empleado) p).getCodigoDescuento();
+			} else if (p instanceof Registrado) {
+				extra = ((Registrado) p).getCorreo();
 			}
 			lineas.add(ArchivoTexto.unir(p.getRol(), p.getNombre(), p.getLogin(), p.getPasswordParaGuardar(),
 					p.estaActivo(), extra));
 		}
-		ArchivoTexto.escribir(new File(carpeta, ARCHIVO), "ROL;nombre;login;password;activo;fechaNacimiento|codigoDescuento", lineas);
+		ArchivoTexto.escribir(new File(carpeta, ARCHIVO), "ROL;nombre;login;password;activo;fechaNacimiento|codigoDescuento|correo", lineas);
 	}
 }

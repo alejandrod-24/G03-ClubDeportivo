@@ -60,7 +60,16 @@ import personas.Empleado;
 import personas.Entrenador;
 import personas.Fisioterapeuta;
 import personas.Persona;
+import personas.Estudiante;
+import personas.Externo;
+import personas.Registrado;
 import personas.Socio;
+import torneos.BonoDescuento;
+import torneos.Encuentro;
+import torneos.EstadoTorneo;
+import torneos.ParticipanteTorneo;
+import torneos.TipoTorneo;
+import torneos.Torneo;
 
 /**
  * Raiz del dominio. Guarda las colecciones principales, maneja la sesion
@@ -83,6 +92,8 @@ public class Club {
 	private final List<Reserva> reservas;
 	private final List<SesionEntrenamiento> sesiones;
 	private final List<RegistroIngreso> ingresos;
+	private final List<Torneo> torneos;
+	private final List<BonoDescuento> bonos;
 	private Persona usuarioActual;
 
 	//Constructor
@@ -100,6 +111,8 @@ public class Club {
 		this.reservas = new ArrayList<>();
 		this.sesiones = new ArrayList<>();
 		this.ingresos = new ArrayList<>();
+		this.torneos = new ArrayList<>();
+		this.bonos = new ArrayList<>();
 		this.usuarioActual = null;
 	}
 
@@ -1749,7 +1762,7 @@ public class Club {
 	//Compran los socios y los empleados
 	private Persona exigirComprador() {
 		Persona actual = exigirSesion();
-		if (!(actual instanceof Socio) && !(actual instanceof Empleado)) {
+		if (!(actual instanceof Socio) && !(actual instanceof Empleado) && !(actual instanceof Estudiante)) {
 			throw new IllegalStateException("Acceso denegado: " + actual.getLogin() + " (" + actual.getRol() + ") no puede comprar");
 		}
 		return actual;
@@ -1758,10 +1771,19 @@ public class Club {
 	//Socio: puede usar el codigo de un empleado (8%) o redimir puntos, pero no ambos.
 	//Empleado: su descuento (15%) se aplica solo, salvo que redima puntos.
 	public VentaTienda comprarEnTienda(Map<String, Integer> articulos, String codigoDescuento, long puntos) {
+		return comprarEnTienda(articulos, codigoDescuento, puntos, null);
+	}
+
+	//bonoTorneo: codigo del torneo donde se gano el bono a usar (null si no usa bono). No es acumulable.
+	public VentaTienda comprarEnTienda(Map<String, Integer> articulos, String codigoDescuento, long puntos, String bonoTorneo) {
 		Persona comprador = exigirComprador();
+		BonoDescuento bono = bonoParaCompra(comprador, bonoTorneo, codigoDescuento, puntos);
 		int porcentaje = 0;
 		String codigo = "";
-		if (comprador instanceof Empleado) {
+		if (bono != null) {
+			porcentaje = bono.getPorcentaje();
+			codigo = "BONO-" + bono.getCodigoTorneo();
+		} else if (comprador instanceof Empleado) {
 			if (codigoDescuento != null) {
 				throw new IllegalArgumentException("El descuento de empleado se aplica solo y no es acumulable con otro codigo");
 			}
@@ -1792,6 +1814,9 @@ public class Club {
 			((ArticuloDeportivo) detalle.getProducto()).descontar(detalle.getCantidad());
 		}
 		getCuentaFidelidad(comprador).registrarVenta(venta);
+		if (bono != null) {
+			bono.usar();
+		}
 		return venta;
 	}
 
@@ -1812,8 +1837,15 @@ public class Club {
 	//Si un socio compra una bebida caliente queda marcado hasta que la termine.
 	public VentaCafeteria comprarEnCafeteria(Map<String, Integer> productosCafeteria, long puntos, int porcentajePropina,
 			boolean aceptaAlergenos) {
+		return comprarEnCafeteria(productosCafeteria, puntos, porcentajePropina, aceptaAlergenos, null);
+	}
+
+	public VentaCafeteria comprarEnCafeteria(Map<String, Integer> productosCafeteria, long puntos, int porcentajePropina,
+			boolean aceptaAlergenos, String bonoTorneo) {
 		Persona comprador = exigirComprador();
-		VentaCafeteria venta = new VentaCafeteria(generarIdVenta(), Reloj.hoy(), comprador, puntos, porcentajePropina);
+		BonoDescuento bono = bonoParaCompra(comprador, bonoTorneo, null, puntos);
+		VentaCafeteria venta = new VentaCafeteria(generarIdVenta(), Reloj.hoy(), comprador, puntos, porcentajePropina,
+				bono == null ? 0 : bono.getPorcentaje());
 		for (Map.Entry<String, Integer> item : productosCafeteria.entrySet()) {
 			ProductoCafeteria producto = buscarProductoCafeteria(item.getKey());
 			exigirDisponible(producto);
@@ -1833,6 +1865,9 @@ public class Club {
 			((Socio) comprador).tomarBebidaCaliente();
 		}
 		getCuentaFidelidad(comprador).registrarVenta(venta);
+		if (bono != null) {
+			bono.usar();
+		}
 		return venta;
 	}
 
@@ -2275,5 +2310,366 @@ public class Club {
 	//null en un extremo = sin limite
 	private static boolean enPeriodo(LocalDate fecha, LocalDate desde, LocalDate hasta) {
 		return (desde == null || !fecha.isBefore(desde)) && (hasta == null || !fecha.isAfter(hasta));
+	}
+
+	// ============================================================
+	// Torneos internos (HU-T01 a HU-T15)
+	// ============================================================
+
+	public static final int TOP_PREFERENCIAL = 10;
+
+	public List<Torneo> getTorneos() {
+		return Collections.unmodifiableList(torneos);
+	}
+
+	//Usado por la persistencia
+	public void agregarTorneo(Torneo torneo) {
+		torneos.add(torneo);
+	}
+
+	public Torneo buscarTorneo(String codigo) {
+		for (Torneo t : torneos) {
+			if (t.getCodigo().equalsIgnoreCase(codigo)) {
+				return t;
+			}
+		}
+		throw new IllegalArgumentException("El torneo " + codigo + " no existe");
+	}
+
+	public List<BonoDescuento> getBonos() {
+		return Collections.unmodifiableList(bonos);
+	}
+
+	public void agregarBono(BonoDescuento bono) {
+		bonos.add(bono);
+	}
+
+	// ---- Registro con correo (HU-T05), no requiere sesion
+
+	//El login es lo que va antes de la @ (con un numero si ya existe). @uniandes.edu.co -> Estudiante, otro -> Externo
+	public Persona registrarseConCorreo(String nombre, String correo, String password) {
+		if (!Registrado.esCorreoValido(correo)) {
+			throw new IllegalArgumentException("El correo '" + correo + "' no tiene formato usuario@dominio");
+		}
+		for (Persona p : personas.values()) {
+			if (p instanceof Registrado && ((Registrado) p).getCorreo().equalsIgnoreCase(correo)) {
+				throw new IllegalStateException("Ya hay una cuenta registrada con " + correo);
+			}
+		}
+		String base = correo.substring(0, correo.indexOf('@')).toLowerCase();
+		String login = base;
+		for (int n = 2; personas.containsKey(login); n++) {
+			login = base + n;
+		}
+		Persona persona = Registrado.esCorreoUniversidad(correo) ? new Estudiante(nombre, login, password, correo)
+				: new Externo(nombre, login, password, correo);
+		registrarPersona(persona);
+		return persona;
+	}
+
+	// ---- Administrador (HU-T01 a T04)
+
+	public Torneo crearTorneo(String deporte, Categoria categoria, Nivel nivel, Modalidad modalidad, int cupos,
+			LocalDate fecha, TipoTorneo tipo, int porcentajeBono, long tarifa, long premio) {
+		exigirRol(Administrador.class);
+		Torneo torneo = new Torneo("T-" + (torneos.size() + 1), buscarDeporte(deporte), categoria, nivel, modalidad,
+				cupos, fecha, tipo, porcentajeBono, tarifa, premio);
+		torneos.add(torneo);
+		return torneo;
+	}
+
+	public Torneo iniciarTorneo(String codigo) {
+		exigirRol(Administrador.class);
+		Torneo torneo = buscarTorneo(codigo);
+		torneo.iniciar(p -> rankingDe(torneo, p));
+		return torneo;
+	}
+
+	public Encuentro registrarResultadoTorneo(String codigo, String idEncuentro, String ganador, String marcador) {
+		exigirRol(Administrador.class);
+		return buscarTorneo(codigo).registrarResultado(idEncuentro, ganador, marcador);
+	}
+
+	//Recreativo: bono para cada integrante del campeon (menos los externos). Competitivo: efectivo, salvo a empleados.
+	public List<String> entregarPremiosTorneo(String codigo) {
+		exigirRol(Administrador.class);
+		Torneo torneo = buscarTorneo(codigo);
+		torneo.exigirPremiosPendientes();
+		ParticipanteTorneo campeon = torneo.getCampeon();
+		List<String> entregados = new ArrayList<>();
+		String beneficiario = null;
+		if (torneo.getTipo() == TipoTorneo.RECREATIVO) {
+			for (Persona p : campeon.getIntegrantes()) {
+				if (p instanceof Externo) {
+					entregados.add(p.getLogin() + " es externo y no recibe bono");
+				} else {
+					bonos.add(new BonoDescuento(codigo, p, torneo.getPorcentajeBono()));
+					entregados.add("Bono del " + torneo.getPorcentajeBono() + "% para " + p.getLogin());
+				}
+			}
+		} else if (campeon.recibePremioEnEfectivo()) {
+			beneficiario = campeon.getNombre();
+			entregados.add("Premio en efectivo de $" + torneo.getPremio() + " para " + beneficiario);
+		} else {
+			entregados.add(campeon.getNombre() + " es empleado: el premio en efectivo no se entrega");
+		}
+		torneo.registrarPremios(entregados, beneficiario);
+		return entregados;
+	}
+
+	// ---- Jugadores: socios, estudiantes, externos y empleados (HU-T06, T07, T09, T10, T11)
+
+	public ParticipanteTorneo inscribirseEnTorneo(String codigo) {
+		Persona jugador = exigirJugador();
+		Torneo torneo = buscarTorneo(codigo);
+		torneo.exigirInscripcionesAbiertas();
+		if (torneo.esDeConjunto()) {
+			throw new IllegalStateException("En " + codigo + " se inscriben equipos completos (los inscribe un entrenador)");
+		}
+		if (torneo.esDobles()) {
+			throw new IllegalStateException(codigo + " es de dobles: debe inscribirse en pareja");
+		}
+		return inscribirJugadores(torneo, List.of(jugador));
+	}
+
+	public ParticipanteTorneo inscribirParejaEnTorneo(String codigo, String loginCompanero) {
+		Persona jugador = exigirJugador();
+		Torneo torneo = buscarTorneo(codigo);
+		torneo.exigirInscripcionesAbiertas();
+		if (!torneo.esDobles()) {
+			throw new IllegalStateException(codigo + " no es de dobles: no se inscriben parejas");
+		}
+		Persona companero = buscarPersona(loginCompanero);
+		if (companero == jugador) {
+			throw new IllegalArgumentException("No puede inscribirse en pareja consigo mismo");
+		}
+		return inscribirJugadores(torneo, List.of(jugador, companero));
+	}
+
+	private ParticipanteTorneo inscribirJugadores(Torneo torneo, List<Persona> integrantes) {
+		boolean todosEmpleados = true;
+		for (Persona p : integrantes) {
+			validarJugadorDeTorneo(torneo, p);
+			todosEmpleados &= p instanceof Empleado;
+		}
+		boolean preferencial = torneo.asignarCupo(estaEntreLosMejores(torneo, integrantes));
+		long tarifa = torneo.getTipo() == TipoTorneo.COMPETITIVO && !todosEmpleados ? torneo.getTarifa() : 0;
+		boolean recibePremio = false;
+		for (Persona p : integrantes) {
+			recibePremio |= !(p instanceof Empleado);
+		}
+		ParticipanteTorneo participante = ParticipanteTorneo.jugadores(integrantes, preferencial, tarifa, recibePremio);
+		torneo.inscribir(participante);
+		return participante;
+	}
+
+	private void validarJugadorDeTorneo(Torneo torneo, Persona p) {
+		if (p instanceof Administrador) {
+			throw new IllegalStateException("El administrador no participa en los torneos");
+		}
+		if (!p.estaActivo()) {
+			throw new IllegalStateException(p.getLogin() + " esta dado de baja");
+		}
+		if (torneo.buscarParticipante(p.getLogin()) != null) {
+			throw new IllegalStateException(p.getLogin() + " ya esta inscrito en " + torneo.getCodigo());
+		}
+		if (p instanceof Empleado && estaDeTurno((Empleado) p, torneo.getFecha())) {
+			throw new IllegalStateException(p.getLogin() + " tiene turno el " + torneo.getFecha().getDayOfWeek()
+					+ " " + torneo.getFecha() + ", dia del torneo");
+		}
+		//Los que no tienen nivel registrado (estudiantes, externos, empleados) entran a cualquier nivel
+		InscripcionAcademia academia = inscripcionAcademia(torneo, p);
+		if (academia != null && academia.getNivel() != torneo.getNivel()) {
+			throw new IllegalArgumentException(p.getLogin() + " es de nivel " + academia.getNivel() + " y el torneo "
+					+ torneo.getCodigo() + " es de nivel " + torneo.getNivel());
+		}
+	}
+
+	private boolean estaDeTurno(Empleado empleado, LocalDate fecha) {
+		for (Turno t : turnos) {
+			if (t.getEmpleado() == empleado && t.getDia() == fecha.getDayOfWeek()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	//Inscripcion activa del socio en la academia del deporte del torneo (null si no tiene)
+	private InscripcionAcademia inscripcionAcademia(Torneo torneo, Persona p) {
+		if (!(p instanceof Socio) || !(torneo.getDeporte() instanceof DeporteIndividual)) {
+			return null;
+		}
+		return ((DeporteIndividual) torneo.getDeporte()).getAcademia().buscarInscripcionActiva((Socio) p);
+	}
+
+	//Mejores: los 10 primeros del ranking del deporte. Una pareja cuenta si alguno de los dos lo esta.
+	private boolean estaEntreLosMejores(Torneo torneo, List<Persona> integrantes) {
+		for (Persona p : integrantes) {
+			if (inscripcionAcademia(torneo, p) != null) {
+				int posicion = ((DeporteIndividual) torneo.getDeporte()).getAcademia().getPosicion((Socio) p);
+				if (posicion >= 1 && posicion <= TOP_PREFERENCIAL) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	//ELO para la siembra. Pareja: promedio si los dos tienen ranking. Equipos: sin ranking (por orden de inscripcion).
+	private Integer rankingDe(Torneo torneo, ParticipanteTorneo participante) {
+		if (participante.esEquipo()) {
+			return null;
+		}
+		int suma = 0;
+		for (Persona p : participante.getIntegrantes()) {
+			InscripcionAcademia academia = inscripcionAcademia(torneo, p);
+			if (academia == null) {
+				return null;
+			}
+			suma += academia.getRanking().getPuntaje();
+		}
+		return suma / participante.getIntegrantes().size();
+	}
+
+	//Si es una pareja sale completa. Un equipo solo lo saca su entrenador.
+	public void salirseDeTorneo(String codigo) {
+		Persona jugador = exigirJugador();
+		Torneo torneo = buscarTorneo(codigo);
+		torneo.exigirInscripcionesAbiertas();
+		ParticipanteTorneo participante = torneo.buscarParticipante(jugador.getLogin());
+		if (participante == null) {
+			for (ParticipanteTorneo p : torneo.getInscritos()) {
+				if (p.esEquipo() && p.getLogins().contains(jugador.getLogin())) {
+					throw new IllegalStateException("El equipo " + p.getNombre() + " solo lo puede retirar un entrenador");
+				}
+			}
+			throw new IllegalStateException(jugador.getLogin() + " no esta inscrito en " + codigo);
+		}
+		torneo.retirar(participante);
+	}
+
+	// ---- Entrenador: equipos (HU-T08, T10)
+
+	public ParticipanteTorneo inscribirEquipoEnTorneo(String codigo, String deporte, String nombreEquipo) {
+		exigirRol(Entrenador.class);
+		Torneo torneo = buscarTorneo(codigo);
+		torneo.exigirInscripcionesAbiertas();
+		if (!torneo.esDeConjunto()) {
+			throw new IllegalStateException(codigo + " es de un deporte individual: no se inscriben equipos");
+		}
+		Equipo equipo = buscarEquipo(deporte, nombreEquipo);
+		if (equipo.getDeporte() != torneo.getDeporte()) {
+			throw new IllegalArgumentException(nombreEquipo + " es de " + equipo.getDeporte().getNombre()
+					+ " y el torneo es de " + torneo.getDeporte().getNombre());
+		}
+		if (!equipo.estaActivo()) {
+			throw new IllegalStateException("El equipo " + nombreEquipo + " esta inactivo");
+		}
+		if (equipo.getCategoria() != torneo.getCategoria()) {
+			throw new IllegalArgumentException(nombreEquipo + " es " + equipo.getCategoria() + " y el torneo es "
+					+ torneo.getCategoria());
+		}
+		int minimo = equipo.getDeporte().getMinimoJugadores();
+		if (equipo.getJugadores().size() < minimo) {
+			throw new IllegalStateException("Se inscriben equipos completos: " + nombreEquipo + " tiene "
+					+ equipo.getJugadores().size() + " jugadores y el minimo es " + minimo);
+		}
+		if (participanteDeEquipo(torneo, equipo) != null) {
+			throw new IllegalStateException(nombreEquipo + " ya esta inscrito en " + codigo);
+		}
+		//El desempeno de los equipos para los cupos preferenciales esta por decidir: toman cupos regulares
+		boolean preferencial = torneo.asignarCupo(false);
+		long tarifa = torneo.getTipo() == TipoTorneo.COMPETITIVO ? torneo.getTarifa() : 0;
+		ParticipanteTorneo participante = ParticipanteTorneo.equipo(equipo, preferencial, tarifa);
+		torneo.inscribir(participante);
+		return participante;
+	}
+
+	public void retirarEquipoDeTorneo(String codigo, String deporte, String nombreEquipo) {
+		exigirRol(Entrenador.class);
+		Torneo torneo = buscarTorneo(codigo);
+		ParticipanteTorneo participante = participanteDeEquipo(torneo, buscarEquipo(deporte, nombreEquipo));
+		if (participante == null) {
+			throw new IllegalStateException(nombreEquipo + " no esta inscrito en " + codigo);
+		}
+		torneo.retirar(participante);
+	}
+
+	private ParticipanteTorneo participanteDeEquipo(Torneo torneo, Equipo equipo) {
+		for (ParticipanteTorneo p : torneo.getInscritos()) {
+			if (p.getEquipo() == equipo) {
+				return p;
+			}
+		}
+		return null;
+	}
+
+	// ---- Consultas: cualquier usuario autenticado (HU-T12, T13)
+
+	//filtro en null = todos
+	public List<Torneo> consultarTorneos(EstadoTorneo filtro) {
+		exigirSesion();
+		List<Torneo> resultado = new ArrayList<>();
+		for (Torneo t : torneos) {
+			if (filtro == null || t.getEstado() == filtro) {
+				resultado.add(t);
+			}
+		}
+		return resultado;
+	}
+
+	public Torneo consultarTorneo(String codigo) {
+		exigirSesion();
+		return buscarTorneo(codigo);
+	}
+
+	public String consultarHistorialTorneo(String codigo) {
+		return consultarTorneo(codigo).generarHistorial();
+	}
+
+	// ---- Bonos de descuento (HU-T14, T15)
+
+	public List<BonoDescuento> consultarBonos() {
+		Persona actual = exigirSesion();
+		if (actual instanceof Externo) {
+			throw new IllegalStateException("Los externos no tienen bonos de descuento");
+		}
+		if (actual instanceof Administrador) {
+			throw new IllegalStateException("El administrador no tiene bonos de descuento");
+		}
+		List<BonoDescuento> resultado = new ArrayList<>();
+		for (BonoDescuento b : bonos) {
+			if (b.getTitular() == actual) {
+				resultado.add(b);
+			}
+		}
+		return resultado;
+	}
+
+	//El bono no es acumulable con el codigo de un empleado ni con la redencion de puntos
+	private BonoDescuento bonoParaCompra(Persona comprador, String codigoTorneo, String codigoDescuento, long puntos) {
+		if (codigoTorneo == null) {
+			return null;
+		}
+		if (codigoDescuento != null || puntos > 0) {
+			throw new IllegalArgumentException("El bono de descuento no es acumulable con otros descuentos ni con puntos");
+		}
+		for (BonoDescuento b : bonos) {
+			if (b.getTitular() == comprador && b.getCodigoTorneo().equalsIgnoreCase(codigoTorneo)) {
+				if (!b.estaDisponible()) {
+					throw new IllegalStateException("El bono del torneo " + codigoTorneo + " ya fue usado");
+				}
+				return b;
+			}
+		}
+		throw new IllegalArgumentException(comprador.getLogin() + " no tiene un bono del torneo " + codigoTorneo);
+	}
+
+	private Persona exigirJugador() {
+		Persona actual = exigirSesion();
+		if (actual instanceof Administrador) {
+			throw new IllegalStateException("Acceso denegado: el administrador no participa en los torneos");
+		}
+		return actual;
 	}
 }

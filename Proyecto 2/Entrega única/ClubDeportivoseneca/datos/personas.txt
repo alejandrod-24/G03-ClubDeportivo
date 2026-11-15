@@ -1,4 +1,4 @@
-# ROL;nombre;login;password;activo;fechaNacimiento|codigoDescuento
+# ROL;nombre;login;password;activo;fechaNacimiento|codigoDescuento|correo
 ADMINISTRADOR;Administrador General;admin;admin123;true;
 ENTRENADOR;Carlos Ruiz;carlos;carlos123;true;DESC-CARLOS
 ENTRENADOR;Laura Gomez;laura;laura123;true;DESC-LAURA
