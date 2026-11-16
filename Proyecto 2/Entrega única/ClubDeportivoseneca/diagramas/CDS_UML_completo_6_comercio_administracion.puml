@@ -108,11 +108,15 @@ package comercio {
     + {static} IMPUESTO_CONSUMO : int = 8
     + {static} PROPINA_SUGERIDA : int = 10
     - porcentajePropina : int {readOnly}
+    - porcentajeDescuento : int {readOnly}
     + VentaCafeteria(id : String, fecha : LocalDate, comprador : Persona, puntosRedimidos : long, porcentajePropina : int)
+    + VentaCafeteria(id : String, fecha : LocalDate, comprador : Persona, puntosRedimidos : long, porcentajePropina : int, porcentajeDescuento : int)
     + getPorcentajePropina() : int
+    + getPorcentajeDescuento() : int
     + tieneBebidaCaliente() : boolean
     + getRubro() : String
     + getNombreImpuesto() : String
+    + getDescuento() : long
     + getImpuesto() : long
     + getPropina() : long
   }

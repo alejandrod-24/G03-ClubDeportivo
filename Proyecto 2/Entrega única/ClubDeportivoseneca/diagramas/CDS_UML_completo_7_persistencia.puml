@@ -41,6 +41,7 @@ package persistencia {
     - partidos : PersistenciaPartidos {readOnly}
     - comercio : PersistenciaComercio {readOnly}
     - administracion : PersistenciaAdministracion {readOnly}
+    - torneos : PersistenciaTorneos {readOnly}
     + Persistencia(carpeta : String)
     + Persistencia()
     + existenDatos() : boolean
@@ -96,6 +97,16 @@ package persistencia {
     - {static} logins(socios : List<Socio>) : String
     + salvar(club : Club, carpeta : File) : void
   }
+  class PersistenciaTorneos {
+    + {static} TORNEOS : String = "torneos.txt"
+    + {static} PARTICIPANTES : String = "participantes_torneo.txt"
+    + {static} ENCUENTROS : String = "encuentros_torneo.txt"
+    + {static} BONOS : String = "bonos.txt"
+    + cargar(club : Club, carpeta : File) : void
+    - {static} procesarSiExiste(archivo : File, accion : Consumer<String[]>) : void
+    + salvar(club : Club, carpeta : File) : void
+    - {static} texto(valor : Object) : String
+  }
   class PersistenciaPersonas {
     + {static} ARCHIVO : String = "personas.txt"
     + cargar(club : Club, carpeta : File) : void
@@ -113,6 +124,7 @@ Persistencia *-- PersistenciaInstalaciones
 Persistencia *-- PersistenciaPartidos
 Persistencia *-- PersistenciaComercio
 Persistencia *-- PersistenciaAdministracion
+Persistencia *-- PersistenciaTorneos
 Persistencia ..> Club
 Persistencia ..> DatosIniciales : si no hay datos
 PersistenciaPersonas ..> ArchivoTexto
@@ -121,11 +133,13 @@ PersistenciaInstalaciones ..> ArchivoTexto
 PersistenciaPartidos ..> ArchivoTexto
 PersistenciaComercio ..> ArchivoTexto
 PersistenciaAdministracion ..> ArchivoTexto
+PersistenciaTorneos ..> ArchivoTexto
 
 note bottom of Persistencia
   Orden de carga (cada grupo apunta a los anteriores):
   1. Personas  2. Deportes  3. Instalaciones
   4. Partidos y competencia  5. Comercio  6. Administración
+  7. Torneos y bonos (sus archivos son opcionales al cargar)
 end note
 
 legend right

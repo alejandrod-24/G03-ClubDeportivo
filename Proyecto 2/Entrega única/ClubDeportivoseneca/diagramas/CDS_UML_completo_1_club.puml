@@ -22,6 +22,7 @@ set separator none
 
 package global {
   class Club {
+    + {static} TOP_PREFERENCIAL : int = 10
     - personas : Map<String, Persona> {readOnly}
     - deportes : List<Deporte> {readOnly}
     - competencias : List<Competencia> {readOnly}
@@ -35,6 +36,8 @@ package global {
     - reservas : List<Reserva> {readOnly}
     - sesiones : List<SesionEntrenamiento> {readOnly}
     - ingresos : List<RegistroIngreso> {readOnly}
+    - torneos : List<Torneo> {readOnly}
+    - bonos : List<BonoDescuento> {readOnly}
     - usuarioActual : Persona
     + Club()
     .. Registro y busqueda (sin control de acceso, los usa la carga) ..
@@ -196,8 +199,11 @@ package global {
     + consultarProducto(nombre : String) : Producto
     - exigirComprador() : Persona
     + comprarEnTienda(articulos : Map<String, Integer>, codigoDescuento : String, puntos : long) : VentaTienda
+    + comprarEnTienda(articulos : Map<String, Integer>, codigoDescuento : String, puntos : long, bonoTorneo : String) : VentaTienda
     + consultarAlergenos(productosCafeteria : Map<String, Integer>) : List<String>
     + comprarEnCafeteria(productosCafeteria : Map<String, Integer>, puntos : long, porcentajePropina : int, aceptaAlergenos : boolean) : VentaCafeteria
+    + comprarEnCafeteria(productosCafeteria : Map<String, Integer>, puntos : long, porcentajePropina : int, aceptaAlergenos : boolean, bonoTorneo : String) : VentaCafeteria
+    - bonoParaCompra(comprador : Persona, codigoTorneo : String, codigoDescuento : String, puntos : long) : BonoDescuento
     - generarIdVenta() : String
     - {static} exigirDisponible(producto : Producto) : void
     - validarCompra(comprador : Persona, venta : Venta) : void
@@ -240,6 +246,7 @@ package global {
 }
 
 ' Clases de otras áreas (solo para mostrar a qué se conectan)
+class BonoDescuento <<externa>>
 class Competencia <<externa>>
 class CuentaFidelidad <<externa>>
 abstract class Deporte <<externa>>
@@ -254,6 +261,7 @@ class SesionEntrenamiento <<externa>>
 class SolicitudCambioTurno <<externa>>
 class SugerenciaProducto <<externa>>
 enum TipoPeriodo <<externa>>
+class Torneo <<externa>>
 class Turno <<externa>>
 
 Club "1" --> "0..*" Persona : personas
@@ -270,6 +278,8 @@ Club "1" --> "0..*" Turno
 Club "1" --> "0..*" SolicitudCambioTurno
 Club "1" --> "0..*" SugerenciaProducto
 Club "1" --> "0..*" PagoMensualidad
+Club "1" --> "0..*" Torneo
+Club "1" --> "0..*" BonoDescuento
 Club ..> Horario
 Club ..> TipoPeriodo : reportes
 

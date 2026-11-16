@@ -30,7 +30,12 @@ package global {
   class Reloj
 }
 package consola {
-  class MenuConsola
+  abstract class ConsolaBase
+  class ConsolaAdministrador
+  class ConsolaEmpleado
+  class ConsolaJugador
+  class Entrada
+  class OpcionMenu
 }
 package persistencia {
   class ArchivoTexto
@@ -41,6 +46,7 @@ package persistencia {
   class PersistenciaInstalaciones
   class PersistenciaPartidos
   class PersistenciaPersonas
+  class PersistenciaTorneos
 }
 package personas {
   class Administrador
@@ -48,8 +54,11 @@ package personas {
   class Entrenador
   class Fisioterapeuta
   abstract class Persona
+  abstract class Registrado
   enum Rol
   class Socio
+  class Estudiante
+  class Externo
 }
 package deportes {
   class Academia
@@ -110,6 +119,15 @@ package comercio {
   class VentaCafeteria
   class VentaTienda
 }
+package torneos {
+  class BonoDescuento
+  class Encuentro
+  enum EstadoTorneo
+  class ParticipanteTorneo
+  enum Ronda
+  enum TipoTorneo
+  class Torneo
+}
 package administracion {
   enum EstadoSolicitud
   class PagoMensualidad
@@ -123,11 +141,19 @@ package administracion {
 Club ..> Horario
 Club ..> TipoPeriodo : reportes
 DatosIniciales ..> Club : crea
-MenuConsola "0..1" --> "1" Club
-MenuConsola ..> Persistencia
+ConsolaBase "0..1" --> "1" Club
+ConsolaBase ..> Persistencia
+ConsolaBase "1" *-- "0..*" OpcionMenu
+ConsolaBase "1" --> "1" Entrada
+ConsolaBase <|-- ConsolaAdministrador
+ConsolaBase <|-- ConsolaEmpleado
+ConsolaBase <|-- ConsolaJugador
 Persona <|-- Socio
 Persona <|-- Empleado
 Persona <|-- Administrador
+Persona <|-- Registrado
+Registrado <|-- Estudiante
+Registrado <|-- Externo
 Empleado <|-- Entrenador
 Empleado <|-- Fisioterapeuta
 Persona ..> Rol
@@ -208,12 +234,28 @@ SolicitudCambioTurno --> EstadoSolicitud
 SugerenciaProducto "0..*" --> "1" Empleado
 SugerenciaProducto --> EstadoSolicitud
 PagoMensualidad "0..*" --> "1" Socio
+Torneo "0..*" --> "1" Deporte
+Torneo --> TipoTorneo
+Torneo --> EstadoTorneo
+Torneo --> Categoria
+Torneo --> Nivel
+Torneo --> Modalidad
+Torneo "1" *-- "0..*" ParticipanteTorneo
+Torneo "1" *-- "0..*" Encuentro
+Encuentro --> Ronda
+Encuentro "0..*" --> "0..2" ParticipanteTorneo
+ParticipanteTorneo "0..*" --> "1..*" Persona : jugadores
+ParticipanteTorneo "0..*" --> "0..1" Equipo : equipo
+BonoDescuento "0..*" --> "1" Persona : titular
+VentaTienda ..> BonoDescuento : descuento
+VentaCafeteria ..> BonoDescuento : descuento
 Persistencia *-- PersistenciaPersonas
 Persistencia *-- PersistenciaDeportes
 Persistencia *-- PersistenciaInstalaciones
 Persistencia *-- PersistenciaPartidos
 Persistencia *-- PersistenciaComercio
 Persistencia *-- PersistenciaAdministracion
+Persistencia *-- PersistenciaTorneos
 Persistencia ..> Club
 Persistencia ..> DatosIniciales : si no hay datos
 PersistenciaPersonas ..> ArchivoTexto
@@ -222,12 +264,14 @@ PersistenciaInstalaciones ..> ArchivoTexto
 PersistenciaPartidos ..> ArchivoTexto
 PersistenciaComercio ..> ArchivoTexto
 PersistenciaAdministracion ..> ArchivoTexto
+PersistenciaTorneos ..> ArchivoTexto
 
 note as NRaiz
   **Club** (paquete global) es la raíz del dominio y guarda
   las colecciones raíz: personas, deportes, competencias,
   instalaciones, reservas, sesiones, ingresos, productos,
-  cuentas de fidelidad, turnos, solicitudes, sugerencias y pagos.
+  cuentas de fidelidad, turnos, solicitudes, sugerencias, pagos,
+  torneos y bonos de descuento.
   Sus flechas a cada colección están en el diagrama de Club.
 end note
 NRaiz .. Club
@@ -239,7 +283,7 @@ legend right
   <|~-- generalización (herencia)
   <|.. realización (implementa una interface)
   ..> dependencia (usa)
-  Las 14 flechas de Club a sus colecciones están en el diagrama de Club.
+  Las 16 flechas de Club a sus colecciones están en el diagrama de Club.
 endlegend
 
 @enduml

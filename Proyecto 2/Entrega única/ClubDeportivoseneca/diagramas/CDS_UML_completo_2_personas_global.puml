@@ -54,44 +54,100 @@ package global {
   }
 }
 package consola {
-  class MenuConsola {
-    - {static} entrada : Scanner
-    - {static} persistencia : Persistencia
-    - {static} club : Club
+  abstract class ConsolaBase {
+    # entrada : Entrada {readOnly}
+    # club : Club {readOnly}
+    - persistencia : Persistencia {readOnly}
+    - opciones : List<OpcionMenu> {readOnly}
+    - seccionActual : String
+    # ConsolaBase()
+    # {abstract} getNombre() : String
+    # {abstract} puedeEntrar(usuario : Persona) : boolean
+    # {abstract} getUsuariosDeEjemplo() : String
+    # {abstract} armarMenu(usuario : Persona) : void
+    # armarInicio() : void
+    + ejecutar() : void
+    - mostrarMenu(encabezado : String, conSesion : boolean) : boolean
+    # seccion(nombre : String) : void
+    # opcion(texto : String, accion : Runnable) : void
+    - ejecutarAccion(accion : Runnable) : void
+    - guardar() : void
+    - iniciarSesion() : void
+    - opcionesGenerales() : void
+    - verTorneos() : void
+    # inscribirseEnTorneo() : void
+    # inscribirParejaEnTorneo() : void
+    # mostrarInscripcion(p : ParticipanteTorneo) : void
+    # salirseDeTorneo() : void
+    # verMisBonos() : void
+    # comprarEnTienda(permiteCodigo : boolean) : void
+    # comprarEnCafeteria() : void
+    - leerBono() : String
+    # cambiarReloj() : void
+    # {static} mostrarAhora() : String
+    # {static} titulo(texto : String) : void
+    # {static} mostrar(elementos : List<?>) : void
+  }
+  class ConsolaAdministrador {
     + {static} main(args : String[]) : void
-    - {static} menuInicio() : boolean
-    - {static} menuSocio() : void
-    - {static} menuFisioterapeuta() : void
-    - {static} menuEntrenador() : void
-    - {static} opcionesEmpleado() : void
-    - {static} opcionEmpleado(opcion : int) : boolean
-    - {static} menuAdministrador() : void
-    - {static} opcionesComunes() : void
-    - {static} opcionComun(opcion : int) : void
-    - {static} comprarEnTienda(esSocio : boolean) : void
-    - {static} comprarEnCafeteria() : void
-    - {static} leerProductos() : Map<String, Integer>
-    - {static} ejecutar(accion : Runnable) : void
-    - {static} guardar() : void
-    - {static} leerOpcion() : int
-    - {static} leerTexto(mensaje : String) : String
-    - {static} leerTextoOpcional(mensaje : String) : String
-    - {static} leerEntero(mensaje : String) : int
-    - {static} leerEntero(mensaje : String, porDefecto : int) : int
-    - {static} leerSiNo(mensaje : String) : boolean
-    - {static} leerLista(mensaje : String) : List<String>
-    - {static} <E extends Enum<E>> leerEnum(mensaje : String, tipo : Class<E>) : E
-    - {static} leerFecha(mensaje : String) : LocalDate
-    - {static} leerHora(mensaje : String) : LocalTime
-    - {static} leerFechaHora() : LocalDateTime
-    - {static} filtro(mensaje : String) : String
-    - {static} fechaFiltro(mensaje : String) : LocalDate
-    - {static} leerEstadistica(deporte : String, login : String) : EstadisticaPartido
-    - {static} cambiarReloj() : void
-    - {static} mostrarAhora() : String
-    - {static} titulo(texto : String) : void
-    - {static} seccion(texto : String) : void
-    - {static} mostrar(elementos : List<?>) : void
+    # getNombre() : String
+    # puedeEntrar(usuario : Persona) : boolean
+    # getUsuariosDeEjemplo() : String
+    # armarMenu(usuario : Persona) : void
+    - crearTorneo() : void
+    - registrarResultado() : void
+    - crearInstalacion() : void
+    - crearCompetencia() : void
+  }
+  class ConsolaEmpleado {
+    + {static} main(args : String[]) : void
+    # getNombre() : String
+    # puedeEntrar(usuario : Persona) : boolean
+    # getUsuariosDeEjemplo() : String
+    # armarMenu(usuario : Persona) : void
+    - opcionesEntrenador() : void
+    - leerEstadistica(deporte : String, login : String) : EstadisticaPartido
+  }
+  class ConsolaJugador {
+    + {static} main(args : String[]) : void
+    # getNombre() : String
+    # puedeEntrar(usuario : Persona) : boolean
+    # getUsuariosDeEjemplo() : String
+    # armarInicio() : void
+    # armarMenu(usuario : Persona) : void
+    - opcionesSocio() : void
+  }
+  class Entrada {
+    - scanner : Scanner {readOnly}
+    + Entrada(scanner : Scanner)
+    + leerOpcion() : int
+    + texto(mensaje : String) : String
+    + textoOpcional(mensaje : String) : String
+    + textoONulo(mensaje : String) : String
+    + entero(mensaje : String) : int
+    + entero(mensaje : String, porDefecto : int) : int
+    + monto(mensaje : String) : long
+    + siNo(mensaje : String) : boolean
+    + lista(mensaje : String) : List<String>
+    + <E extends Enum<E>> opcion(mensaje : String, tipo : Class<E>) : E
+    + <E extends Enum<E>> opcion(mensaje : String, tipo : Class<E>, opcional : boolean) : E
+    + fecha(mensaje : String) : LocalDate
+    + fechaFiltro(mensaje : String) : LocalDate
+    + hora(mensaje : String) : LocalTime
+    + fechaHora() : LocalDateTime
+    + productos() : Map<String, Integer>
+  }
+  class "Entrada.FinDeEntrada" as FinDeEntrada {
+    + FinDeEntrada()
+  }
+  class OpcionMenu {
+    - seccion : String {readOnly}
+    - texto : String {readOnly}
+    - accion : Runnable {readOnly}
+    + OpcionMenu(seccion : String, texto : String, accion : Runnable)
+    + getSeccion() : String
+    + getTexto() : String
+    + getAccion() : Runnable
   }
 }
 package personas {
@@ -113,7 +169,22 @@ package personas {
     + Fisioterapeuta(nombre : String, login : String, password : String, codigoDescuento : String)
     + getRol() : Rol
   }
-  abstract class Persona {
+  abstract class Registrado {
+    + {static} DOMINIO_UNIVERSIDAD : String = "uniandes.edu.co"
+    - correo : String {readOnly}
+    # Registrado(nombre : String, login : String, password : String, correo : String)
+    + getCorreo() : String
+    + {static} esCorreoValido(correo : String) : boolean
+    + {static} esCorreoUniversidad(correo : String) : boolean
+  }
+  class Estudiante {
+    + Estudiante(nombre : String, login : String, password : String, correo : String)
+    + getRol() : Rol
+  }
+  class Externo {
+    + Externo(nombre : String, login : String, password : String, correo : String)
+    + getRol() : Rol
+  }  abstract class Persona {
     # nombre : String
     # login : String {readOnly}
     - password : String
@@ -136,6 +207,8 @@ package personas {
     ENTRENADOR
     FISIOTERAPEUTA
     ADMINISTRADOR
+    ESTUDIANTE
+    EXTERNO
   }
   class Socio {
     - fechaNacimiento : LocalDate {readOnly}
@@ -160,11 +233,20 @@ class Club <<externa>>
 class Persistencia <<externa>>
 
 DatosIniciales ..> Club : crea
-MenuConsola "0..1" --> "1" Club
-MenuConsola ..> Persistencia
+ConsolaBase "0..1" --> "1" Club
+ConsolaBase ..> Persistencia
+ConsolaBase "1" *-- "0..*" OpcionMenu
+ConsolaBase "1" --> "1" Entrada
+ConsolaBase <|-- ConsolaAdministrador
+ConsolaBase <|-- ConsolaEmpleado
+ConsolaBase <|-- ConsolaJugador
+Entrada +-- FinDeEntrada
 Persona <|-- Socio
 Persona <|-- Empleado
 Persona <|-- Administrador
+Persona <|-- Registrado
+Registrado <|-- Estudiante
+Registrado <|-- Externo
 Empleado <|-- Entrenador
 Empleado <|-- Fisioterapeuta
 Persona ..> Rol
