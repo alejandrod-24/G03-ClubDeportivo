@@ -4,3 +4,5 @@
 bin/
 *.class
 docs/
+
+.DS_Store
