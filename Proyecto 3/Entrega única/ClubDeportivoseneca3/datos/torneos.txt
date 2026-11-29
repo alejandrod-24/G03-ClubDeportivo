@@ -1,0 +1,1 @@
+# codigo;deporte;categoria;nivel;modalidad;cupos;fecha;tipo;bono;tarifa;premio;premiosEntregados;beneficiario;premios

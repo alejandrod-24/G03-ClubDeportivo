@@ -1,0 +1,1 @@
+# codigo;JUGADORES|EQUIPO;logins|equipo;preferencial;tarifa;recibePremio;semilla

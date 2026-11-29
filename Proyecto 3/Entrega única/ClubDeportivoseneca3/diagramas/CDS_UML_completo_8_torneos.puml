@@ -1,0 +1,240 @@
+@startuml
+' ============================================================
+' Club Deportivo Séneca (CDS) - Diagrama de diseño completo: torneos
+' Los programas de prueba (paquete pruebas y carpeta test) y los toString() no se dibujan.
+' ============================================================
+!pragma layout smetana
+title Club Deportivo Séneca - Diseño completo: torneos
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor<<externa>> #F4F4F4
+  BorderColor<<externa>> #AAAAAA
+  FontColor<<externa>> #888888
+  StereotypeFontColor<<externa>> #AAAAAA
+}
+hide <<externa>> members
+set separator none
+
+package torneos {
+  class BonoDescuento {
+    - codigoTorneo : String {readOnly}
+    - titular : Persona {readOnly}
+    - porcentaje : int {readOnly}
+    - usado : boolean
+    + BonoDescuento(codigoTorneo : String, titular : Persona, porcentaje : int)
+    + getCodigoTorneo() : String
+    + getTitular() : Persona
+    + getPorcentaje() : int
+    + estaDisponible() : boolean
+    + usar() : void
+  }
+  class Encuentro {
+    - id : String {readOnly}
+    - ronda : Ronda {readOnly}
+    - participanteA : ParticipanteTorneo
+    - participanteB : ParticipanteTorneo
+    - ganador : ParticipanteTorneo
+    - marcador : String
+    - bye : boolean
+    + Encuentro(id : String, ronda : Ronda)
+    + getId() : String
+    + getRonda() : Ronda
+    + getParticipanteA() : ParticipanteTorneo
+    + getParticipanteB() : ParticipanteTorneo
+    + getGanador() : ParticipanteTorneo
+    + getPerdedor() : ParticipanteTorneo
+    + getMarcador() : String
+    + esBye() : boolean
+    + estaJugado() : boolean
+    + tieneRivales() : boolean
+  }
+  enum EstadoTorneo {
+    INSCRIPCIONES_ABIERTAS
+    EN_CURSO
+    FINALIZADO
+  }
+  class ParticipanteTorneo {
+    - integrantes : List<Persona> {readOnly}
+    - equipo : Equipo {readOnly}
+    - preferencial : boolean {readOnly}
+    - tarifa : long {readOnly}
+    - recibePremioEnEfectivo : boolean {readOnly}
+    - ParticipanteTorneo(integrantes : List<Persona>, equipo : Equipo, preferencial : boolean, tarifa : long, recibePremioEnEfectivo : boolean)
+    + {static} jugadores(integrantes : List<Persona>, preferencial : boolean, tarifa : long, recibePremioEnEfectivo : boolean) : ParticipanteTorneo
+    + {static} equipo(equipo : Equipo, preferencial : boolean, tarifa : long) : ParticipanteTorneo
+    + getNombre() : String
+    + getLogins() : List<String>
+    + getIntegrantes() : List<Persona>
+    + getEquipo() : Equipo
+    + esEquipo() : boolean
+    + esPreferencial() : boolean
+    + getTarifa() : long
+    + recibePremioEnEfectivo() : boolean
+    + incluye(login : String) : boolean
+  }
+  enum Ronda {
+    TREINTAIDOSAVOS
+    DIECISEISAVOS
+    OCTAVOS
+    CUARTOS
+    SEMIFINAL
+    FINAL
+    TERCER_PUESTO
+    + getEtiqueta() : String
+    + {static} conEncuentros(encuentros : int) : Ronda
+  }
+  enum TipoTorneo {
+    RECREATIVO
+    COMPETITIVO
+  }
+  class Torneo {
+    + {static} PORCENTAJE_PREFERENCIALES : int = 20
+    + {static} MAXIMO_CUPOS : int = 64
+    + {static} DIAS_LIBERACION : int = 2
+    - codigo : String {readOnly}
+    - cupos : int {readOnly}
+    - fecha : LocalDate {readOnly}
+    - porcentajeBono : int {readOnly}
+    - tarifa : long {readOnly}
+    - premio : long {readOnly}
+    - estado : EstadoTorneo
+    - inscritos : List<ParticipanteTorneo> {readOnly}
+    - siembra : List<ParticipanteTorneo> {readOnly}
+    - rondas : List<List<Encuentro>> {readOnly}
+    - tercerPuesto : Encuentro
+    - premiosEntregados : boolean
+    - beneficiarioPremio : String
+    - premios : List<String> {readOnly}
+    + Torneo(codigo : String, deporte : Deporte, categoria : Categoria, nivel : Nivel, modalidad : Modalidad, cupos : int, fecha : LocalDate, tipo : TipoTorneo, porcentajeBono : int, tarifa : long, premio : long)
+    + {static} restaurar(codigo : String, deporte : Deporte, categoria : Categoria, nivel : Nivel, modalidad : Modalidad, cupos : int, fecha : LocalDate, tipo : TipoTorneo, porcentajeBono : int, tarifa : long, premio : long) : Torneo
+    - {static} validarRecreativo(porcentajeBono : int, tarifa : long, premio : long) : void
+    - {static} validarCompetitivo(cupos : int, tarifa : long, premio : long) : void
+    + {static} esPotenciaDeDos(cupos : int) : boolean
+    + {static} calcularCuposPreferenciales(cupos : int) : int
+    + {static} esPremioValido(premio : long) : boolean
+    + getCodigo() : String
+    + getDeporte() : Deporte
+    + getCategoria() : Categoria
+    + getNivel() : Nivel
+    + getModalidad() : Modalidad
+    + getCupos() : int
+    + getFecha() : LocalDate
+    + getTipo() : TipoTorneo
+    + getPorcentajeBono() : int
+    + getTarifa() : long
+    + getPremio() : long
+    + getEstado() : EstadoTorneo
+    + esDeConjunto() : boolean
+    + esDobles() : boolean
+    + getInscritos() : List<ParticipanteTorneo>
+    + getSiembra() : List<ParticipanteTorneo>
+    + getCuposPreferenciales() : int
+    + getCuposRegulares() : int
+    + preferencialesLiberados() : boolean
+    + getCuposPreferencialesLibres() : int
+    + getCuposRegularesLibres() : int
+    + asignarCupo(elegiblePreferencial : boolean) : boolean
+    + inscribir(participante : ParticipanteTorneo) : void
+    + retirar(participante : ParticipanteTorneo) : void
+    + buscarParticipante(login : String) : ParticipanteTorneo
+    + buscarParticipantePorNombre(nombre : String) : ParticipanteTorneo
+    + exigirInscripcionesAbiertas() : void
+    + getMinimoParaIniciar() : int
+    + iniciar(ranking : Function<ParticipanteTorneo, Integer>) : void
+    + restaurarInicio(ordenSiembra : List<ParticipanteTorneo>) : void
+    - generarCuadro() : void
+    - sembrado(posicion : int) : ParticipanteTorneo
+    ~ {static} posicionesDeSiembra(cupos : int) : List<Integer>
+    + getEncuentros() : List<Encuentro>
+    + buscarEncuentro(id : String) : Encuentro
+    + registrarResultado(idEncuentro : String, nombreGanador : String, marcador : String) : Encuentro
+    - avanzar(k : int, i : int) : void
+    - revisarTercerPuesto() : void
+    - revisarFin() : void
+    + getCampeon() : ParticipanteTorneo
+    + getPosiciones() : List<ParticipanteTorneo>
+    + exigirPremiosPendientes() : void
+    + registrarPremios(entregados : List<String>, beneficiario : String) : void
+    + premiosEntregados() : boolean
+    + getBeneficiarioPremioEfectivo() : String
+    + getPremios() : List<String>
+    + getDescripcion() : String
+    + generarHistorial() : String
+  }
+}
+package personas {
+  abstract class Registrado {
+    + {static} DOMINIO_UNIVERSIDAD : String = "uniandes.edu.co"
+    - correo : String {readOnly}
+    # Registrado(nombre : String, login : String, password : String, correo : String)
+    + getCorreo() : String
+    + {static} esCorreoValido(correo : String) : boolean
+    + {static} esCorreoUniversidad(correo : String) : boolean
+  }
+  class Estudiante {
+    + Estudiante(nombre : String, login : String, password : String, correo : String)
+    + getRol() : Rol
+  }
+  class Externo {
+    + Externo(nombre : String, login : String, password : String, correo : String)
+    + getRol() : Rol
+  }
+}
+
+' Clases de otras áreas (solo para mostrar a qué se conectan)
+enum Categoria <<externa>>
+abstract class Deporte <<externa>>
+class Equipo <<externa>>
+enum Modalidad <<externa>>
+enum Nivel <<externa>>
+abstract class Persona <<externa>>
+class Club <<externa>>
+class VentaTienda <<externa>>
+class VentaCafeteria <<externa>>
+
+Torneo "0..*" --> "1" Deporte
+Torneo --> "0..1" Categoria : conjunto
+Torneo --> "0..1" Nivel : individual
+Torneo --> "0..1" Modalidad : individual
+Torneo --> TipoTorneo
+Torneo --> EstadoTorneo
+Torneo "1" *-- "0..*" ParticipanteTorneo : inscritos
+Torneo "1" *-- "0..*" Encuentro : cuadro
+Encuentro --> Ronda
+Encuentro "0..*" --> "0..2" ParticipanteTorneo
+Encuentro "0..*" --> "0..1" ParticipanteTorneo : ganador
+ParticipanteTorneo "0..*" --> "1..*" Persona : jugadores
+ParticipanteTorneo "0..*" --> "0..1" Equipo : equipo
+BonoDescuento "0..*" --> "1" Persona : titular
+Persona <|-- Registrado
+Registrado <|-- Estudiante
+Registrado <|-- Externo
+Club "1" --> "0..*" Torneo
+Club "1" --> "0..*" BonoDescuento
+Club ..> Torneo : crea, inicia y consulta
+VentaTienda ..> BonoDescuento : descuento
+VentaCafeteria ..> BonoDescuento : descuento
+
+note bottom of Torneo
+  Eliminación simple. Cupos: potencia de 2 entre 2 y 64.
+  Preferenciales: 20% de los cupos, redondeado hacia arriba.
+  Si quedan vacíos, pasan a regulares 2 días antes de la fecha.
+  El cuadro no se guarda: se regenera desde la siembra
+  y se le repiten los resultados registrados.
+end note
+
+legend right
+  **Cómo leer este diagrama**
+  ~-- asociación (~--> navegable en un sentido)
+  *~-- composición
+  <|~-- generalización (herencia)
+  <|.. realización (implementa una interface)
+  ..> dependencia (usa)
+  Gris <<externa>>: clase de otra área; sus miembros están en su propio diagrama.
+endlegend
+
+@enduml
