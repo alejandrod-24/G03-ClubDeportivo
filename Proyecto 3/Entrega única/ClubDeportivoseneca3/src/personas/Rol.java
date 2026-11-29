@@ -1,0 +1,10 @@
+package personas;
+
+public enum Rol {
+	SOCIO,
+	ENTRENADOR,
+	FISIOTERAPEUTA,
+	ADMINISTRADOR,
+	ESTUDIANTE,
+	EXTERNO
+}
