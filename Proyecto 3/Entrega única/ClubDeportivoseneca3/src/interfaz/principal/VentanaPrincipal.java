@@ -4,6 +4,8 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -27,6 +29,8 @@ public abstract class VentanaPrincipal extends JFrame {
 	private PanelReloj pReloj;
 	private CardLayout carta;
 	private String primerPanel;
+	//Cada pantalla por su nombre, para poder actualizarla al mostrarla
+	private Map<String, JPanel> paneles;
 
 	//Constructor
 	protected VentanaPrincipal(VentanaLogin ventanaLogin, String nombre) {
@@ -42,6 +46,7 @@ public abstract class VentanaPrincipal extends JFrame {
 		
 		carta = new CardLayout();
 		pContenido = new JPanel(carta);
+		paneles = new HashMap<>();
 		add(pContenido, BorderLayout.CENTER);
 		
 		// TODO paso 2.10: crear pReloj y agregarlo al sur
@@ -88,6 +93,7 @@ public abstract class VentanaPrincipal extends JFrame {
 
 	protected void agregarPanel(String nombre, JPanel panel) {
 		pContenido.add(nombre, panel);
+		paneles.put(nombre, panel);
 		pMenu.agregarBoton(nombre);
 	
 		if (primerPanel == null) {
@@ -95,8 +101,12 @@ public abstract class VentanaPrincipal extends JFrame {
 		}
 	}
 
-	// TODO paso 2.9: llamar actualizar() del panel (cuando PanelPersonas tenga la lista de personas)
+	//Si el panel es Actualizable, primero le pide los datos frescos al club
 	public void mostrarPanel(String nombre) {
+		JPanel panel = paneles.get(nombre);
+		if (panel instanceof Actualizable) {
+			((Actualizable) panel).actualizar();
+		}
 		carta.show(pContenido, nombre);
 	}
 

@@ -8,18 +8,28 @@ import java.awt.event.ActionListener;
 import java.time.LocalDate;
 
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 
+import interfaz.comun.Formulario;
+import interfaz.principal.Actualizable;
 import personas.Persona;
 
 /**
  * Personas del club: lista de todas, crear socios, entrenadores y fisioterapeutas, dar de baja y restablecer contrasenas.
+ * Al hacer clic en una persona de la lista su login pasa a la caja "Cuenta existente".
  */
-public class PanelPersonas extends JPanel implements ActionListener {
+public class PanelPersonas extends JPanel implements ActionListener, ListSelectionListener, Actualizable {
 
 	private static final long serialVersionUID = 1L;
 
@@ -32,16 +42,23 @@ public class PanelPersonas extends JPanel implements ActionListener {
 
 	//Atributos
 	private final VentanaAdministrador ventana;
-	// TODO paso 2.9: los campos, listas o tablas que necesite este panel
 	private JTextField textoNombre;
 	private JTextField textoLogin;
 	private JTextField textoContrasena;
 	private JTextField textoFechaNacimiento;
+	private JTextField textoNombreEmpleado;
+	private JTextField textoLoginEmpleado;
+	private JTextField textoContrasenaEmpleado;
+	private JTextField textoLoginCuenta;
+	private JTextField textoNuevaContrasena;
+	private DefaultListModel<Persona> modeloPersonas;
+	private JList<Persona> listaPersonas;
 
 	//Constructor
 	public PanelPersonas(VentanaAdministrador ventana) {
 		this.ventana = ventana;
-		// TODO paso 2.9: los demas formularios de este panel (cada uno en su caja, con el mismo molde)
+
+		// Caja: Crear socio
 
 		// 1. Los campos
 		textoNombre = new JTextField(15);
@@ -71,13 +88,49 @@ public class PanelPersonas extends JPanel implements ActionListener {
 		cajaCrearSocio.add(campos, BorderLayout.CENTER);
 		cajaCrearSocio.add(filaBotones, BorderLayout.SOUTH);
 
+		// Caja: Crear empleado (el codigo de descuento lo genera el Club)
+		textoNombreEmpleado = new JTextField(15);
+		textoLoginEmpleado = new JTextField(15);
+		textoContrasenaEmpleado = new JTextField(15);
+		JPanel camposEmpleado = Formulario.campos();
+		Formulario.agregar(camposEmpleado, "Nombre", textoNombreEmpleado);
+		Formulario.agregar(camposEmpleado, "Login", textoLoginEmpleado);
+		Formulario.agregar(camposEmpleado, "Password", textoContrasenaEmpleado);
+		JPanel cajaCrearEmpleado = Formulario.caja("Crear empleado", camposEmpleado,
+				Formulario.boton("Crear fisioterapeuta", CREAR_FISIOTERAPEUTA, this),
+				Formulario.boton("Crear entrenador", CREAR_ENTRENADOR, this));
+
+		// Caja: Cuenta existente
+		textoLoginCuenta = new JTextField(15);
+		textoNuevaContrasena = new JTextField(15);
+		JPanel camposCuenta = Formulario.campos();
+		Formulario.agregar(camposCuenta, "Login (o clic en la lista)", textoLoginCuenta);
+		Formulario.agregar(camposCuenta, "Nueva password", textoNuevaContrasena);
+		JPanel cajaCuenta = Formulario.caja("Cuenta existente", camposCuenta,
+				Formulario.boton("Dar de baja", DAR_DE_BAJA, this),
+				Formulario.boton("Restablecer password", RESTABLECER_CONTRASENA, this));
+
+		// Al centro: la lista de todas las personas
+		modeloPersonas = new DefaultListModel<>();
+		listaPersonas = new JList<>(modeloPersonas);
+		listaPersonas.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+		listaPersonas.addListSelectionListener(this);
+		JPanel cajaLista = new JPanel(new BorderLayout());
+		cajaLista.setBorder(BorderFactory.createTitledBorder("Personas del club"));
+		cajaLista.add(new JScrollPane(listaPersonas), BorderLayout.CENTER);
+
 		setLayout(new BorderLayout());
-		add(cajaCrearSocio, BorderLayout.NORTH);
+		add(Formulario.columna(cajaCrearSocio, cajaCrearEmpleado, cajaCuenta), BorderLayout.WEST);
+		add(cajaLista, BorderLayout.CENTER);
 	}
 
 	//Vuelve a pedirle los datos al club; la ventana lo llama cada vez que muestra este panel
+	@Override
 	public void actualizar() {
-		// TODO paso 2.9: lista de todas las personas con club.getPersonas() (Ver todas las personas)
+		modeloPersonas.clear();
+		for (Persona p : ventana.getClub().getPersonas()) {
+			modeloPersonas.addElement(p);
+		}
 	}
 
 	//Patron de cada opcion: leer los campos, llamar al Club, guardar y mostrar el resultado;
@@ -85,34 +138,50 @@ public class PanelPersonas extends JPanel implements ActionListener {
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		String comando = e.getActionCommand();
-		if (comando.equals(CREAR_SOCIO)) {
-			
-			String nombre = textoNombre.getText();
-			String login = textoLogin.getText();
-			String contrasena = textoContrasena.getText();
-			String fechaNacimiento = textoFechaNacimiento.getText();
-
-			try {
-				LocalDate dateFecha = LocalDate.parse(fechaNacimiento);
-				Persona nuevoSocio = ventana.getClub().crearSocio(nombre, login, contrasena, dateFecha);
-				ventana.guardar();
-				ventana.mostrarMensaje("Creado: " + nuevoSocio);
-			} catch (RuntimeException ex) {
-				ventana.mostrarError(ex.getMessage());
+		String loginCuenta = textoLoginCuenta.getText().trim();
+		try {
+			if (comando.equals(CREAR_SOCIO)) {
+				LocalDate fecha = Formulario.leerFecha(textoFechaNacimiento.getText());
+				Persona nuevoSocio = ventana.getClub().crearSocio(textoNombre.getText(), textoLogin.getText(),
+						textoContrasena.getText(), fecha);
+				terminar("Creado: " + nuevoSocio);
+			} else if (comando.equals(CREAR_ENTRENADOR)) {
+				Persona entrenador = ventana.getClub().crearEntrenador(textoNombreEmpleado.getText(),
+						textoLoginEmpleado.getText(), textoContrasenaEmpleado.getText());
+				terminar("Creado: " + entrenador);
+			} else if (comando.equals(CREAR_FISIOTERAPEUTA)) {
+				Persona fisio = ventana.getClub().crearFisioterapeuta(textoNombreEmpleado.getText(),
+						textoLoginEmpleado.getText(), textoContrasenaEmpleado.getText());
+				terminar("Creado: " + fisio);
+			} else if (comando.equals(DAR_DE_BAJA)) {
+				int respuesta = JOptionPane.showConfirmDialog(this, "Dar de baja a " + loginCuenta
+						+ "? Ya no podra iniciar sesion (su historial se conserva).", "Dar de baja", JOptionPane.YES_NO_OPTION);
+				if (respuesta == JOptionPane.YES_OPTION) {
+					ventana.getClub().darDeBajaPersona(loginCuenta);
+					terminar(loginCuenta + " quedo dado de baja");
+				}
+			} else if (comando.equals(RESTABLECER_CONTRASENA)) {
+				ventana.getClub().restablecerPassword(loginCuenta, textoNuevaContrasena.getText());
+				textoNuevaContrasena.setText("");
+				terminar("Password de " + loginCuenta + " restablecida");
 			}
-			
-		} else if (comando.equals(CREAR_ENTRENADOR)) {
-			// TODO paso 2.9: Crear entrenador
-			//   club.crearEntrenador(String nombre, String login, String password)  -> devuelve Entrenador
-		} else if (comando.equals(CREAR_FISIOTERAPEUTA)) {
-			// TODO paso 2.9: Crear fisioterapeuta
-			//   club.crearFisioterapeuta(String nombre, String login, String password)  -> devuelve Fisioterapeuta
-		} else if (comando.equals(DAR_DE_BAJA)) {
-			// TODO paso 2.9: Dar de baja a una persona
-			//   club.darDeBajaPersona(String login)
-		} else if (comando.equals(RESTABLECER_CONTRASENA)) {
-			// TODO paso 2.9: Restablecer contrasena
-			//   club.restablecerPassword(String login, String nuevaPassword)
+		} catch (RuntimeException ex) {
+			ventana.mostrarError(ex.getMessage());
+		}
+	}
+
+	private void terminar(String mensaje) {
+		ventana.guardar();
+		actualizar();
+		ventana.mostrarMensaje(mensaje);
+	}
+
+	//Al escoger a alguien de la lista, su login queda listo para darlo de baja o cambiarle la contrasena
+	@Override
+	public void valueChanged(ListSelectionEvent e) {
+		Persona seleccionada = listaPersonas.getSelectedValue();
+		if (!e.getValueIsAdjusting() && seleccionada != null) {
+			textoLoginCuenta.setText(seleccionada.getLogin());
 		}
 	}
 }

@@ -22,6 +22,7 @@ import comercio.ArticuloDeportivo;
 import comercio.ProductoCafeteria;
 import competencias.Competencia;
 import deportes.Equipo;
+import interfaz.principal.Actualizable;
 import interfaz.principal.VentanaPrincipal;
 import partidos.Partido;
 
@@ -32,7 +33,7 @@ import partidos.Partido;
  * Organizacion: a la izquierda una columna con una caja por consulta (el molde de formulario);
  * al centro un area de texto con scroll donde se muestran los resultados.
  */
-public class PanelConsultas extends JPanel implements ActionListener {
+public class PanelConsultas extends JPanel implements ActionListener, Actualizable {
 
 	private static final long serialVersionUID = 1L;
 
@@ -191,6 +192,7 @@ public class PanelConsultas extends JPanel implements ActionListener {
 	}
 
 	//Vuelve a pedirle los datos al club; la ventana lo llama cada vez que muestra este panel
+	@Override
 	public void actualizar() {
 		// Este panel no muestra nada por su cuenta al abrirse: no hay nada que refrescar
 	}

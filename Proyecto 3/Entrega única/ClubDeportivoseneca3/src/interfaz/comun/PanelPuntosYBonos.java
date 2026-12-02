@@ -1,17 +1,25 @@
 package interfaz.comun;
 
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 
+import interfaz.principal.Actualizable;
 import interfaz.principal.VentanaPrincipal;
+import personas.Empleado;
+import personas.Persona;
+import personas.Socio;
 
 /**
  * Puntos de fidelidad, compras, bonos de descuento, codigo de descuento del empleado y la bebida caliente.
  * Cada ventana muestra solo los botones que le aplican (por ejemplo, el codigo solo para empleados).
  */
-public class PanelPuntosYBonos extends JPanel implements ActionListener {
+public class PanelPuntosYBonos extends JPanel implements ActionListener, Actualizable {
 
 	private static final long serialVersionUID = 1L;
 
@@ -23,20 +31,37 @@ public class PanelPuntosYBonos extends JPanel implements ActionListener {
 
 	//Atributos
 	private final VentanaPrincipal ventana;
-	// TODO paso 2.7: los campos, listas o tablas que necesite este panel
+	private JTextArea areaResultados;
 
 	//Constructor
 	public PanelPuntosYBonos(VentanaPrincipal ventana) {
 		this.ventana = ventana;
-		// TODO paso 2.7: armar el panel (layout, campos y un boton por comando), por ejemplo:
-		//   JButton boton = new JButton("Mis puntos y compras");
-		//   boton.setActionCommand(PUNTOS);
-		//   boton.addActionListener(this);
+		areaResultados = Formulario.areaResultados();
+		Persona usuario = ventana.getUsuario();
+
+		JPanel filaBotones = new JPanel(new FlowLayout(FlowLayout.LEFT));
+		filaBotones.add(Formulario.boton("Mis puntos y compras", PUNTOS, this));
+		filaBotones.add(Formulario.boton("Mis bonos de descuento", BONOS, this));
+		if (usuario instanceof Empleado) {
+			filaBotones.add(Formulario.boton("Mi codigo de descuento", CODIGO_DESCUENTO, this));
+		}
+		if (usuario instanceof Socio) {
+			filaBotones.add(Formulario.boton("Ya termine mi bebida caliente", TERMINE_BEBIDA, this));
+		}
+
+		setLayout(new BorderLayout());
+		add(filaBotones, BorderLayout.NORTH);
+		add(new JScrollPane(areaResultados), BorderLayout.CENTER);
 	}
 
-	//Vuelve a pedirle los datos al club; la ventana lo llama cada vez que muestra este panel
+	//Al abrir la pantalla se muestran los puntos
+	@Override
 	public void actualizar() {
-		// TODO paso 2.7: refrescar listas o combos si el panel tiene
+		try {
+			areaResultados.setText(ventana.getClub().consultarPuntos());
+		} catch (RuntimeException ex) {
+			areaResultados.setText(ex.getMessage());
+		}
 	}
 
 	//Patron de cada opcion: leer los campos, llamar al Club, guardar y mostrar el resultado;
@@ -44,18 +69,21 @@ public class PanelPuntosYBonos extends JPanel implements ActionListener {
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		String comando = e.getActionCommand();
-		if (comando.equals(PUNTOS)) {
-			// TODO paso 2.7: Mis puntos y compras
-			//   club.consultarPuntos()  -> devuelve String
-		} else if (comando.equals(BONOS)) {
-			// TODO paso 2.7: Mis bonos de descuento
-			//   club.consultarBonos()  -> devuelve List<BonoDescuento>
-		} else if (comando.equals(CODIGO_DESCUENTO)) {
-			// TODO paso 2.7: Mi codigo de descuento (empleados)
-			//   club.consultarCodigoDescuento()  -> devuelve String
-		} else if (comando.equals(TERMINE_BEBIDA)) {
-			// TODO paso 2.7: Ya termine mi bebida caliente (socios)
-			//   club.declararFinBebidaCaliente()
+		try {
+			if (comando.equals(PUNTOS)) {
+				areaResultados.setText(ventana.getClub().consultarPuntos());
+			} else if (comando.equals(BONOS)) {
+				areaResultados.setText(Formulario.textoDe("Mis bonos de descuento:", ventana.getClub().consultarBonos()));
+			} else if (comando.equals(CODIGO_DESCUENTO)) {
+				areaResultados.setText("Su codigo de descuento: " + ventana.getClub().consultarCodigoDescuento()
+						+ "\nDa 8% a los socios que lo usen en la tienda; usted tiene 15% automatico.");
+			} else if (comando.equals(TERMINE_BEBIDA)) {
+				ventana.getClub().declararFinBebidaCaliente();
+				ventana.guardar();
+				ventana.mostrarMensaje("Listo: ya puede entrar a las instalaciones techadas de padel y tenis de mesa");
+			}
+		} catch (RuntimeException ex) {
+			ventana.mostrarError(ex.getMessage());
 		}
 	}
 }
