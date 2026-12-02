@@ -1,11 +1,15 @@
 package interfaz.comun;
 
+import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import interfaz.principal.VentanaPrincipal;
+import torneos.ParticipanteTorneo;
+import torneos.Torneo;
 
 /**
  * Botones de la pantalla de torneos para quien juega: socios, estudiantes, externos y empleados (HU-T06, T07, T09, T11).
@@ -23,21 +27,16 @@ public class PanelBotonesTorneoJugador extends JPanel implements ActionListener 
 	//Atributos
 	private final VentanaPrincipal ventana;
 	private final PanelTorneos pTorneos;
-	// TODO paso 2.6: los campos, listas o tablas que necesite este panel
 
 	//Constructor
 	public PanelBotonesTorneoJugador(VentanaPrincipal ventana, PanelTorneos pTorneos) {
 		this.ventana = ventana;
 		this.pTorneos = pTorneos;
-		// TODO paso 2.6: armar el panel (layout, campos y un boton por comando), por ejemplo:
-		//   JButton boton = new JButton("Inscribirme en un torneo individual");
-		//   boton.setActionCommand(INSCRIBIRSE);
-		//   boton.addActionListener(this);
-	}
 
-	//Vuelve a pedirle los datos al club; la ventana lo llama cada vez que muestra este panel
-	public void actualizar() {
-		// TODO paso 2.6: refrescar listas o combos si el panel tiene
+		setLayout(new FlowLayout(FlowLayout.LEFT));
+		add(Formulario.boton("Inscribirme", INSCRIBIRSE, this));
+		add(Formulario.boton("Inscribirme en pareja (dobles)", INSCRIBIR_PAREJA, this));
+		add(Formulario.boton("Salirme del torneo", SALIRSE, this));
 	}
 
 	//Patron de cada opcion: leer los campos, llamar al Club, guardar y mostrar el resultado;
@@ -45,16 +44,29 @@ public class PanelBotonesTorneoJugador extends JPanel implements ActionListener 
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		String comando = e.getActionCommand();
-		if (comando.equals(INSCRIBIRSE)) {
-			// TODO paso 2.6: Inscribirme en un torneo individual
-			//   club.inscribirseEnTorneo(String codigo)  -> devuelve ParticipanteTorneo
-		} else if (comando.equals(INSCRIBIR_PAREJA)) {
-			// TODO paso 2.6: Inscribirme en pareja en un torneo de dobles
-			//   club.inscribirParejaEnTorneo(String codigo, String loginCompanero)  -> devuelve ParticipanteTorneo
-			//   el login del companero se puede pedir con JOptionPane.showInputDialog
-		} else if (comando.equals(SALIRSE)) {
-			// TODO paso 2.6: Salirme de un torneo
-			//   club.salirseDeTorneo(String codigo)
+		try {
+			Torneo torneo = pTorneos.getSeleccionado();
+			if (comando.equals(INSCRIBIRSE)) {
+				ParticipanteTorneo p = ventana.getClub().inscribirseEnTorneo(torneo.getCodigo());
+				terminar("Inscrito en " + torneo.getCodigo() + ": " + p);
+			} else if (comando.equals(INSCRIBIR_PAREJA)) {
+				String companero = JOptionPane.showInputDialog(this, "Login de su companero(a) de dobles:");
+				if (companero != null) {
+					ParticipanteTorneo p = ventana.getClub().inscribirParejaEnTorneo(torneo.getCodigo(), companero.trim());
+					terminar("Pareja inscrita en " + torneo.getCodigo() + ": " + p);
+				}
+			} else if (comando.equals(SALIRSE)) {
+				ventana.getClub().salirseDeTorneo(torneo.getCodigo());
+				terminar("Salio del torneo " + torneo.getCodigo());
+			}
+		} catch (RuntimeException ex) {
+			ventana.mostrarError(ex.getMessage());
 		}
+	}
+
+	private void terminar(String mensaje) {
+		ventana.guardar();
+		pTorneos.actualizar();
+		ventana.mostrarMensaje(mensaje);
 	}
 }

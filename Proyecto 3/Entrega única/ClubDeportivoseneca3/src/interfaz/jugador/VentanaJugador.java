@@ -23,8 +23,6 @@ public class VentanaJugador extends VentanaPrincipal {
 		super(ventanaLogin, "Jugadores");
 	}
 
-	// TODO paso 2.5: revisar que esten todas las pantallas (docs/inventario-pantallas.md, filas 11 a 37)
-	//   y que cada tipo de jugador vea solo las suyas.
 	@Override
 	protected void armarPaneles() {
 		agregarSeccion("Torneos internos");

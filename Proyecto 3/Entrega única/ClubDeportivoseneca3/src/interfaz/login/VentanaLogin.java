@@ -76,8 +76,13 @@ public class VentanaLogin extends JFrame {
 	    }
 	}
 
-	// TODO paso 2.5: abrir la ventana de registro si no esta abierta ya (como mostrarVetanaNuevoRestaurante del Taller 6)
+	//Si la ventana de registro ya esta abierta solo la trae al frente (como mostrarVetanaNuevoRestaurante del Taller 6)
 	public void mostrarVentanaRegistro() {
+		if (ventanaRegistro == null || !ventanaRegistro.isDisplayable()) {
+			ventanaRegistro = new VentanaRegistro(this);
+		}
+		ventanaRegistro.setVisible(true);
+		ventanaRegistro.toFront();
 	}
 
 	public void guardar() {

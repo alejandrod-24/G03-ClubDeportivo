@@ -1,5 +1,9 @@
 package interfaz.empleado;
 
+import java.awt.GridLayout;
+
+import javax.swing.JPanel;
+
 import interfaz.comun.PanelBotonesTorneoEntrenador;
 import interfaz.comun.PanelBotonesTorneoJugador;
 import interfaz.comun.PanelCompra;
@@ -23,15 +27,21 @@ public class VentanaEmpleado extends VentanaPrincipal {
 		super(ventanaLogin, "Empleados");
 	}
 
-	// TODO paso 2.8: revisar que esten todas las pantallas (docs/inventario-pantallas.md, filas 38 a 71)
 	@Override
 	protected void armarPaneles() {
 		agregarSeccion("Mi trabajo");
 		agregarPanel("Turnos y sugerencias", new PanelTurnosYSugerencias(this));
 
 		agregarSeccion("Torneos y compras");
+		//El empleado se inscribe en torneos como jugador; el entrenador ademas inscribe equipos.
+		//Por eso los botones de torneo van en un panel con una fila por cada grupo de botones.
 		PanelTorneos pTorneos = new PanelTorneos(this);
-		pTorneos.setPanelBotones(new PanelBotonesTorneoJugador(this, pTorneos));
+		JPanel botonesTorneo = new JPanel(new GridLayout(0, 1));
+		botonesTorneo.add(new PanelBotonesTorneoJugador(this, pTorneos));
+		if (usuario instanceof Entrenador) {
+			botonesTorneo.add(new PanelBotonesTorneoEntrenador(this, pTorneos));
+		}
+		pTorneos.setPanelBotones(botonesTorneo);
 		agregarPanel("Torneos", pTorneos);
 		agregarPanel("Tienda", new PanelCompra(this, true, false));
 		agregarPanel("Cafetería", new PanelCompra(this, false, false));
@@ -43,9 +53,6 @@ public class VentanaEmpleado extends VentanaPrincipal {
 			agregarPanel("Competencias", new PanelCompetencias(this));
 			agregarPanel("Entrenamientos", new PanelEntrenamientos(this));
 			agregarPanel("Analíticas", new PanelAnaliticas(this));
-			// TODO paso 2.8: el entrenador tambien inscribe equipos en torneos. Decidir donde van los botones de
-			//   PanelBotonesTorneoEntrenador (por ejemplo, un panel que junte los de jugador y los de entrenador).
-			new PanelBotonesTorneoEntrenador(this, pTorneos);
 		}
 
 		agregarSeccion("General");

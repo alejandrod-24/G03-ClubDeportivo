@@ -1,11 +1,18 @@
 package interfaz.comun;
 
+import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 
+import deportes.DeporteConjunto;
 import interfaz.principal.VentanaPrincipal;
+import torneos.ParticipanteTorneo;
+import torneos.Torneo;
 
 /**
  * Botones de la pantalla de torneos para el entrenador: inscribir y retirar equipos (HU-T08, T10).
@@ -22,21 +29,26 @@ public class PanelBotonesTorneoEntrenador extends JPanel implements ActionListen
 	//Atributos
 	private final VentanaPrincipal ventana;
 	private final PanelTorneos pTorneos;
-	// TODO paso 2.8: los campos, listas o tablas que necesite este panel
+	private JComboBox<String> comboDeporte;
+	private JTextField textoEquipo;
 
 	//Constructor
 	public PanelBotonesTorneoEntrenador(VentanaPrincipal ventana, PanelTorneos pTorneos) {
 		this.ventana = ventana;
 		this.pTorneos = pTorneos;
-		// TODO paso 2.8: armar el panel (layout, campos y un boton por comando), por ejemplo:
-		//   JButton boton = new JButton("Inscribir un equipo en un torneo");
-		//   boton.setActionCommand(INSCRIBIR_EQUIPO);
-		//   boton.addActionListener(this);
-	}
 
-	//Vuelve a pedirle los datos al club; la ventana lo llama cada vez que muestra este panel
-	public void actualizar() {
-		// TODO paso 2.8: refrescar listas o combos si el panel tiene
+		comboDeporte = new JComboBox<>();
+		for (DeporteConjunto d : ventana.getClub().getDeportesConjunto()) {
+			comboDeporte.addItem(d.getNombre());
+		}
+		textoEquipo = new JTextField(12);
+
+		setLayout(new FlowLayout(FlowLayout.LEFT));
+		add(new JLabel("Equipo:"));
+		add(comboDeporte);
+		add(textoEquipo);
+		add(Formulario.boton("Inscribir equipo", INSCRIBIR_EQUIPO, this));
+		add(Formulario.boton("Retirar equipo", RETIRAR_EQUIPO, this));
 	}
 
 	//Patron de cada opcion: leer los campos, llamar al Club, guardar y mostrar el resultado;
@@ -44,12 +56,25 @@ public class PanelBotonesTorneoEntrenador extends JPanel implements ActionListen
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		String comando = e.getActionCommand();
-		if (comando.equals(INSCRIBIR_EQUIPO)) {
-			// TODO paso 2.8: Inscribir un equipo en un torneo
-			//   club.inscribirEquipoEnTorneo(String codigo, String deporte, String nombreEquipo)  -> devuelve ParticipanteTorneo
-		} else if (comando.equals(RETIRAR_EQUIPO)) {
-			// TODO paso 2.8: Retirar un equipo de un torneo
-			//   club.retirarEquipoDeTorneo(String codigo, String deporte, String nombreEquipo)
+		String deporte = (String) comboDeporte.getSelectedItem();
+		String equipo = textoEquipo.getText().trim();
+		try {
+			Torneo torneo = pTorneos.getSeleccionado();
+			if (comando.equals(INSCRIBIR_EQUIPO)) {
+				ParticipanteTorneo p = ventana.getClub().inscribirEquipoEnTorneo(torneo.getCodigo(), deporte, equipo);
+				terminar("Equipo inscrito en " + torneo.getCodigo() + ": " + p);
+			} else if (comando.equals(RETIRAR_EQUIPO)) {
+				ventana.getClub().retirarEquipoDeTorneo(torneo.getCodigo(), deporte, equipo);
+				terminar(equipo + " salio del torneo " + torneo.getCodigo());
+			}
+		} catch (RuntimeException ex) {
+			ventana.mostrarError(ex.getMessage());
 		}
+	}
+
+	private void terminar(String mensaje) {
+		ventana.guardar();
+		pTorneos.actualizar();
+		ventana.mostrarMensaje(mensaje);
 	}
 }

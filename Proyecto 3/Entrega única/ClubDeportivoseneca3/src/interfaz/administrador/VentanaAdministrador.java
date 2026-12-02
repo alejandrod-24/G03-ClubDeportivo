@@ -15,6 +15,9 @@ public class VentanaAdministrador extends VentanaPrincipal {
 
 	private static final long serialVersionUID = 1L;
 
+	//Atributos
+	private VentanaCrearTorneo ventanaCrearTorneo;
+
 	//Constructor
 	public VentanaAdministrador(VentanaLogin ventanaLogin) {
 		super(ventanaLogin, "Administrador");
@@ -40,7 +43,12 @@ public class VentanaAdministrador extends VentanaPrincipal {
 		agregarPanel("Consultas generales", new PanelConsultas(this));
 	}
 
-	// TODO paso 2.9: abrir la ventana de crear torneo si no esta abierta ya (la llama PanelBotonesTorneoAdmin)
+	//La llama PanelBotonesTorneoAdmin. Si la ventana ya esta abierta solo la trae al frente.
 	public void mostrarVentanaCrearTorneo(PanelTorneos pTorneos) {
+		if (ventanaCrearTorneo == null || !ventanaCrearTorneo.isDisplayable()) {
+			ventanaCrearTorneo = new VentanaCrearTorneo(this, pTorneos);
+		}
+		ventanaCrearTorneo.setVisible(true);
+		ventanaCrearTorneo.toFront();
 	}
 }

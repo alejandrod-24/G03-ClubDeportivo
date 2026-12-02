@@ -1,14 +1,24 @@
 package interfaz.empleado;
 
+import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+
+import administracion.SolicitudCambioTurno;
+import administracion.SugerenciaProducto;
+import interfaz.comun.Formulario;
+import interfaz.principal.Actualizable;
 
 /**
  * Turnos del empleado, solicitudes de cambio de turno y sugerencias de productos.
+ * Al abrir la pantalla se muestran los turnos del empleado.
  */
-public class PanelTurnosYSugerencias extends JPanel implements ActionListener {
+public class PanelTurnosYSugerencias extends JPanel implements ActionListener, Actualizable {
 
 	private static final long serialVersionUID = 1L;
 
@@ -21,20 +31,59 @@ public class PanelTurnosYSugerencias extends JPanel implements ActionListener {
 
 	//Atributos
 	private final VentanaEmpleado ventana;
-	// TODO paso 2.8: los campos, listas o tablas que necesite este panel
+	private JTextArea areaResultados;
+	private JTextField textoTurno;
+	private JTextField textoInicio;
+	private JTextField textoFin;
+	private JTextField textoNombre;
+	private JTextField textoCategoria;
+	private JTextField textoPrecio;
+	private JTextField textoAlergenos;
 
 	//Constructor
 	public PanelTurnosYSugerencias(VentanaEmpleado ventana) {
 		this.ventana = ventana;
-		// TODO paso 2.8: armar el panel (layout, campos y un boton por comando), por ejemplo:
-		//   JButton boton = new JButton("Mis turnos");
-		//   boton.setActionCommand(MIS_TURNOS);
-		//   boton.addActionListener(this);
+		areaResultados = Formulario.areaResultados();
+
+		// Caja: Turnos
+		textoTurno = new JTextField(12);
+		textoInicio = new JTextField(12);
+		textoFin = new JTextField(12);
+		JPanel camposTurno = Formulario.campos();
+		Formulario.agregar(camposTurno, "Id del turno (ej. T1)", textoTurno);
+		Formulario.agregar(camposTurno, "Nueva hora de inicio", textoInicio);
+		Formulario.agregar(camposTurno, "Nueva hora de fin", textoFin);
+		JPanel cajaTurnos = Formulario.caja("Turnos", camposTurno,
+				Formulario.boton("Mis turnos", MIS_TURNOS, this),
+				Formulario.boton("Mis solicitudes", MIS_SOLICITUDES, this),
+				Formulario.boton("Solicitar cambio", SOLICITAR_CAMBIO, this));
+
+		// Caja: Sugerencias
+		textoNombre = new JTextField(12);
+		textoCategoria = new JTextField(12);
+		textoPrecio = new JTextField(12);
+		textoAlergenos = new JTextField(12);
+		JPanel camposSugerencia = Formulario.campos();
+		Formulario.agregar(camposSugerencia, "Nombre", textoNombre);
+		Formulario.agregar(camposSugerencia, "Categoria (Snack/Bebida = cafeteria)", textoCategoria);
+		Formulario.agregar(camposSugerencia, "Precio sugerido", textoPrecio);
+		Formulario.agregar(camposSugerencia, "Alergenos (separados por coma)", textoAlergenos);
+		JPanel cajaSugerencias = Formulario.caja("Sugerir un articulo o snack", camposSugerencia,
+				Formulario.boton("Mis sugerencias", MIS_SUGERENCIAS, this),
+				Formulario.boton("Sugerir", SUGERIR, this));
+
+		setLayout(new BorderLayout());
+		add(Formulario.columna(cajaTurnos, cajaSugerencias), BorderLayout.WEST);
+		add(new JScrollPane(areaResultados), BorderLayout.CENTER);
 	}
 
-	//Vuelve a pedirle los datos al club; la ventana lo llama cada vez que muestra este panel
+	@Override
 	public void actualizar() {
-		// TODO paso 2.8: refrescar listas o combos si el panel tiene
+		try {
+			areaResultados.setText(Formulario.textoDe("Mis turnos:", ventana.getClub().consultarTurnos()));
+		} catch (RuntimeException ex) {
+			areaResultados.setText(ex.getMessage());
+		}
 	}
 
 	//Patron de cada opcion: leer los campos, llamar al Club, guardar y mostrar el resultado;
@@ -42,21 +91,37 @@ public class PanelTurnosYSugerencias extends JPanel implements ActionListener {
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		String comando = e.getActionCommand();
-		if (comando.equals(MIS_TURNOS)) {
-			// TODO paso 2.8: Mis turnos
-			//   club.consultarTurnos()  -> devuelve List<Turno>
-		} else if (comando.equals(SOLICITAR_CAMBIO)) {
-			// TODO paso 2.8: Solicitar cambio de turno
-			//   club.solicitarCambioTurno(String idTurno, LocalTime nuevaHoraInicio, LocalTime nuevaHoraFin)  -> devuelve SolicitudCambioTurno
-		} else if (comando.equals(MIS_SOLICITUDES)) {
-			// TODO paso 2.8: Mis solicitudes de cambio de turno
-			//   club.consultarSolicitudes()  -> devuelve List<SolicitudCambioTurno>
-		} else if (comando.equals(SUGERIR)) {
-			// TODO paso 2.8: Sugerir un articulo o snack
-			//   club.sugerirProducto(String nombre, String categoria, long precioSugerido, List<String> alergenos)  -> devuelve SugerenciaProducto
-		} else if (comando.equals(MIS_SUGERENCIAS)) {
-			// TODO paso 2.8: Mis sugerencias
-			//   club.consultarSugerencias()  -> devuelve List<SugerenciaProducto>
+		try {
+			if (comando.equals(MIS_TURNOS)) {
+				actualizar();
+			} else if (comando.equals(SOLICITAR_CAMBIO)) {
+				SolicitudCambioTurno solicitud = ventana.getClub().solicitarCambioTurno(textoTurno.getText().trim(),
+						Formulario.leerHora(textoInicio.getText()), Formulario.leerHora(textoFin.getText()));
+				ventana.guardar();
+				ventana.mostrarMensaje("Solicitud creada: " + solicitud);
+				mostrarSolicitudes();
+			} else if (comando.equals(MIS_SOLICITUDES)) {
+				mostrarSolicitudes();
+			} else if (comando.equals(SUGERIR)) {
+				SugerenciaProducto sugerencia = ventana.getClub().sugerirProducto(textoNombre.getText().trim(),
+						textoCategoria.getText().trim(), Formulario.leerMonto(textoPrecio.getText(), "El precio"),
+						Formulario.leerLista(textoAlergenos.getText()));
+				ventana.guardar();
+				ventana.mostrarMensaje("Sugerencia creada: " + sugerencia);
+				mostrarSugerencias();
+			} else if (comando.equals(MIS_SUGERENCIAS)) {
+				mostrarSugerencias();
+			}
+		} catch (RuntimeException ex) {
+			ventana.mostrarError(ex.getMessage());
 		}
+	}
+
+	private void mostrarSolicitudes() {
+		areaResultados.setText(Formulario.textoDe("Mis solicitudes de cambio de turno:", ventana.getClub().consultarSolicitudes()));
+	}
+
+	private void mostrarSugerencias() {
+		areaResultados.setText(Formulario.textoDe("Mis sugerencias:", ventana.getClub().consultarSugerencias()));
 	}
 }
