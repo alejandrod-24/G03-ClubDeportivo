@@ -29,6 +29,7 @@ public abstract class VentanaPrincipal extends JFrame {
 	private PanelReloj pReloj;
 	private CardLayout carta;
 	private String primerPanel;
+	private String panelActual;
 	//Cada pantalla por su nombre, para poder actualizarla al mostrarla
 	private Map<String, JPanel> paneles;
 
@@ -49,7 +50,8 @@ public abstract class VentanaPrincipal extends JFrame {
 		paneles = new HashMap<>();
 		add(pContenido, BorderLayout.CENTER);
 		
-		// TODO paso 2.10: crear pReloj y agregarlo al sur
+		pReloj = new PanelReloj(this);
+		add(pReloj, BorderLayout.SOUTH);
 
 		setTitle("Club Deportivo Séneca — " + nombre);
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -108,6 +110,14 @@ public abstract class VentanaPrincipal extends JFrame {
 			((Actualizable) panel).actualizar();
 		}
 		carta.show(pContenido, nombre);
+		panelActual = nombre;
+		pReloj.actualizar();
+	}
+
+	public void actualizarPanelActual() {
+		if (panelActual != null) {
+			mostrarPanel(panelActual);
+		}
 	}
 
 	// ============================================================
@@ -133,7 +143,7 @@ public abstract class VentanaPrincipal extends JFrame {
 		
 		dispose();
 		
-		ventanaLogin.setVisible(true);
+		ventanaLogin.volver();
 	}
 
 	public void mostrarMensaje(String mensaje) {

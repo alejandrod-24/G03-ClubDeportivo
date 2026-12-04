@@ -9,6 +9,7 @@ import global.Club;
 import interfaz.administrador.VentanaAdministrador;
 import interfaz.empleado.VentanaEmpleado;
 import interfaz.jugador.VentanaJugador;
+import interfaz.principal.PanelReloj;
 import persistencia.Persistencia;
 import personas.Administrador;
 import personas.Empleado;
@@ -31,6 +32,7 @@ public class VentanaLogin extends JFrame {
 	private final Club club;
 	private final Persistencia persistencia;
 	private PanelLogin pLogin;
+	private PanelReloj pReloj;
 	private VentanaRegistro ventanaRegistro;
 
 	//Constructor
@@ -41,7 +43,8 @@ public class VentanaLogin extends JFrame {
 
 		pLogin = new PanelLogin(this);
 		add(pLogin, BorderLayout.CENTER);
-		// TODO paso 2.10: agregar un PanelReloj en el sur
+		pReloj = new PanelReloj(this);
+		add(pReloj, BorderLayout.SOUTH);
 
 		setTitle("Club Deportivo Séneca — Iniciar sesión");
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -83,6 +86,11 @@ public class VentanaLogin extends JFrame {
 		}
 		ventanaRegistro.setVisible(true);
 		ventanaRegistro.toFront();
+	}
+
+	public void volver() {
+		pReloj.actualizar();
+		setVisible(true);
 	}
 
 	public void guardar() {
