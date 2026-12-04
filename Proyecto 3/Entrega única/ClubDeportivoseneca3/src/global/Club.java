@@ -2672,4 +2672,119 @@ public class Club {
 		}
 		return actual;
 	}
+
+	// Datos de las graficas del administrador 
+	
+	public static final int DIAS_INGRESOS = 5;
+
+	//Pastel: victorias, derrotas y empates de un equipo en una temporada
+	//Los filtros dicen si se cuentan los partidos internos, los de competencias externas o los dos.
+	public Map<String, Long> resultadosDeEquipo(String deporte, String nombreEquipo, int temporada, boolean internos,
+			boolean competencias) {
+		exigirRol(Administrador.class);
+		Equipo equipo = buscarEquipo(deporte, nombreEquipo);
+		Map<String, Long> conteo = conteoDeResultados();
+		for (Partido p : getTodosLosPartidos()) {
+			if (p.getEstado() == EstadoPartido.JUGADO && p.getFecha().getYear() == temporada) {
+				if (internos && p instanceof PartidoInterno) {
+					PartidoInterno interno = (PartidoInterno) p;
+					if (interno.getLocal() == equipo) {
+						contarResultado(conteo, p.getMarcadorLocal(), p.getMarcadorVisitante());
+					} else if (interno.getVisitante() == equipo) {
+						contarResultado(conteo, p.getMarcadorVisitante(), p.getMarcadorLocal());
+					}
+				} else if (competencias && p instanceof PartidoCompetencia && ((PartidoCompetencia) p).getEquipo() == equipo) {
+					//En los partidos de competencia el marcador local es el del club
+					contarResultado(conteo, p.getMarcadorLocal(), p.getMarcadorVisitante());
+				}
+			}
+		}
+		return conteo;
+	}
+
+	//Pastel: victorias y derrotas de un jugador en los partidos de practica de un deporte individual (no hay empates)
+	public Map<String, Long> resultadosDeJugador(String deporte, String login, int temporada) {
+		exigirRol(Administrador.class);
+		DeporteIndividual individual = buscarDeporteIndividual(deporte);
+		Persona jugador = buscarPersona(login);
+		Map<String, Long> conteo = conteoDeResultados();
+		for (PartidoPractica p : individual.getPartidos()) {
+			if (p.getEstado() == EstadoPartido.JUGADO && p.getFecha().getYear() == temporada && p.involucra(jugador)) {
+				String clave = p.gano(jugador) ? "Victorias" : "Derrotas";
+				conteo.put(clave, conteo.get(clave) + 1);
+			}
+		}
+		return conteo;
+	}
+
+	private static Map<String, Long> conteoDeResultados() {
+		Map<String, Long> conteo = new LinkedHashMap<>();
+		conteo.put("Victorias", 0L);
+		conteo.put("Derrotas", 0L);
+		conteo.put("Empates", 0L);
+		return conteo;
+	}
+
+	private static void contarResultado(Map<String, Long> conteo, int aFavor, int enContra) {
+		String clave = aFavor > enContra ? "Victorias" : aFavor < enContra ? "Derrotas" : "Empates";
+		conteo.put(clave, conteo.get(clave) + 1);
+	}
+
+	//Barras: ingresos sin impuestos de la tienda, la cafeteria y las mensualidades en 5 dias desde una fecha.
+	//De las ventas se toma la base (sin IVA, sin impuesto al consumo y sin propina), la mensualidad no tiene impuestos.
+	public Map<String, Long> ingresosPorRubro(LocalDate desde) {
+		exigirRol(Administrador.class);
+		LocalDate hasta = desde.plusDays(DIAS_INGRESOS - 1);
+		Map<String, Long> ingresos = new LinkedHashMap<>();
+		ingresos.put("Tienda", 0L);
+		ingresos.put("Cafeteria", 0L);
+		ingresos.put("Mensualidades", 0L);
+		for (Venta v : getVentas()) {
+			if (enPeriodo(v.getFecha(), desde, hasta)) {
+				ingresos.put(v.getRubro(), ingresos.get(v.getRubro()) + v.getBase());
+			}
+		}
+		for (PagoMensualidad p : pagos) {
+			if (enPeriodo(p.getFecha(), desde, hasta)) {
+				ingresos.put("Mensualidades", ingresos.get("Mensualidades") + p.getMonto());
+			}
+		}
+		return ingresos;
+	}
+
+	//Lineas: puntaje de ranking de un jugador al final de cada semana, entre dos fechas
+	public Map<String, Long> evolucionRanking(String deporte, String login, LocalDate desde, LocalDate hasta) {
+		exigirRol(Administrador.class);
+		validarPeriodo(desde, hasta);
+		InscripcionAcademia inscripcion = buscarDeporteIndividual(deporte).getAcademia().buscarInscripcion(buscarSocio(login));
+		if (inscripcion == null) {
+			throw new IllegalArgumentException(login + " no esta inscrito en la academia de " + deporte);
+		}
+		Map<String, Long> puntos = new LinkedHashMap<>();
+		for (LocalDate fecha = desde; !fecha.isAfter(hasta); fecha = fecha.plusWeeks(1)) {
+			Integer puntaje = inscripcion.getRanking().getPuntajeEn(fecha);
+			if (puntaje != null) {
+				puntos.put(fecha.getDayOfMonth() + "/" + fecha.getMonthValue(), (long) puntaje);
+			}
+		}
+		return puntos;
+	}
+
+	//Grafica adicional: cuantas reservas, partidos de practica y sesiones de entrenamiento empiezan en cada hora
+	//del horario de atencion, para ver que franjas se llenan. deporte en null = todos los deportes.
+	public Map<String, Long> ocupacionPorHora(String deporte) {
+		exigirRol(Administrador.class);
+		Map<String, Long> ocupacion = new LinkedHashMap<>();
+		for (int hora = Horario.APERTURA.getHour(); hora < Horario.CIERRE.getHour(); hora++) {
+			ocupacion.put(hora + ":00", 0L);
+		}
+		for (Actividad a : getActividades()) {
+			boolean delDeporte = deporte == null || a.getInstalacion().getDeporte().getNombre().equalsIgnoreCase(deporte);
+			String clave = a.getInicio().getHour() + ":00";
+			if (a.estaVigente() && delDeporte && ocupacion.containsKey(clave)) {
+				ocupacion.put(clave, ocupacion.get(clave) + 1);
+			}
+		}
+		return ocupacion;
+	}
 }

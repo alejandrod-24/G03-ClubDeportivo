@@ -23,7 +23,6 @@ public class VentanaAdministrador extends VentanaPrincipal {
 		super(ventanaLogin, "Administrador");
 	}
 
-	// TODO paso 2.9: revisar que esten todas las pantallas (docs/inventario-pantallas.md, filas 72 a 106)
 	@Override
 	protected void armarPaneles() {
 		agregarSeccion("Torneos internos");
