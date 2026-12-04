@@ -1,1 +1,4 @@
 # id;empleado;nombre;categoria;precioSugerido;estado;alergenos
+SG1;carlos;Barra de cereal;Snack saludable;4000;PENDIENTE;Gluten
+SG2;laura;Gorra Seneca;Gorras;45000;PENDIENTE;
+SG3;jaime;Raqueta de squash;Raquetas;200000;PENDIENTE;

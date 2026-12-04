@@ -1,1 +1,20 @@
 # codigo;encuentro;ganador;marcador
+T-3;Semifinal 1;camila;6-2, 6-3
+T-4;Semifinal 1;luis;6-4, 6-3
+T-4;Semifinal 2;jorge;6-4, 6-3
+T-4;Final;luis;6-4, 6-3
+T-4;Tercer puesto;andres;6-4, 6-3
+T-5;Semifinal 2;ana/juan;6-4, 6-3
+T-5;Final;ana/juan;6-4, 6-3
+T-6;Semifinal 1;valentina;6-4, 6-3
+T-6;Semifinal 2;jorge;6-4, 6-3
+T-6;Final;valentina;6-4, 6-3
+T-6;Tercer puesto;andres;6-4, 6-3
+T-7;Semifinal 1;luis;6-4, 6-3
+T-7;Semifinal 2;carlos;6-4, 6-3
+T-7;Final;carlos;6-4, 6-3
+T-7;Tercer puesto;felipe;6-4, 6-3
+T-10;Semifinal 1;valentina;6-4, 6-3
+T-10;Semifinal 2;sara.m;6-4, 6-3
+T-10;Final;sara.m;6-4, 6-3
+T-10;Tercer puesto;jorge;6-4, 6-3

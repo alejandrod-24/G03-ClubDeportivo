@@ -30,6 +30,11 @@ Baloncesto;Panteras;jorge;Escolta;5
 Baloncesto;Panteras;andres;Alero;6
 Baloncesto;Panteras;juliana;Ala-pivot;7
 Baloncesto;Panteras;daniela;Pivot;8
+Baloncesto;Lobos;santiago;Base;11
+Baloncesto;Lobos;ricardo;Escolta;12
+Baloncesto;Lobos;carolina;Alero;13
+Baloncesto;Lobos;miguel;Ala-pivot;14
+Baloncesto;Lobos;isabel;Pivot;15
 Voleibol;Aguilas;carolina;Armador;1
 Voleibol;Aguilas;miguel;Opuesto;2
 Voleibol;Aguilas;isabel;Central;3

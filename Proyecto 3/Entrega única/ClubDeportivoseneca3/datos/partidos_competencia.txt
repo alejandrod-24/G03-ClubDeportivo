@@ -1,1 +1,6 @@
 # id;competencia;temporada;equipo;rival;escenario;fecha;fase;estado;marcadorClub;marcadorRival;alineacion
+P16;Liga de los Cerros;2026;Seneca FC;Universidad Javeriana;Cancha de futbol;2026-10-08;LIGA;JUGADO;1;0;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela
+P17;Liga de los Cerros;2026;Seneca FC;Universidad del Rosario;Cancha de futbol;2026-10-15;LIGA;JUGADO;2;3;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela
+P18;Liga de los Cerros;2026;Seneca FC;Universidad Externado;Cancha de futbol;2026-10-22;LIGA;JUGADO;1;1;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela
+P19;Liga de los Cerros;2026;Seneca FC;Universidad Javeriana;Cancha de futbol;2026-10-29;LIGA;JUGADO;3;0;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela
+P20;Liga de los Cerros;2026;Seneca FC;Universidad del Rosario;Cancha de futbol;2026-12-05;LIGA;PROGRAMADO;0;0;

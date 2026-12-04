@@ -1,1 +1,16 @@
 # id;deporte;local;visitante;fecha;estado;marcadorLocal;marcadorVisitante;alineacionLocal;alineacionVisitante
+P1;Futbol;Seneca FC;Seneca United;2026-10-03;JUGADO;2;1;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela,santiago;paula,sebastian,natalia,ricardo,carolina,miguel,isabel,nicolas
+P2;Futbol;Seneca FC;Seneca United;2026-10-10;JUGADO;0;0;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela,santiago;paula,sebastian,natalia,ricardo,carolina,miguel,isabel,nicolas
+P3;Futbol;Seneca FC;Seneca United;2026-10-17;JUGADO;3;1;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela,santiago;paula,sebastian,natalia,ricardo,carolina,miguel,isabel,nicolas
+P4;Futbol;Seneca FC;Seneca United;2026-10-24;JUGADO;1;2;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela,santiago;paula,sebastian,natalia,ricardo,carolina,miguel,isabel,nicolas
+P5;Futbol;Seneca FC;Seneca United;2026-10-31;JUGADO;2;2;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela,santiago;paula,sebastian,natalia,ricardo,carolina,miguel,isabel,nicolas
+P6;Futbol;Seneca FC;Seneca United;2026-11-07;JUGADO;4;0;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela,santiago;paula,sebastian,natalia,ricardo,carolina,miguel,isabel,nicolas
+P7;Futbol;Seneca FC;Seneca United;2026-11-14;JUGADO;1;0;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela,santiago;paula,sebastian,natalia,ricardo,carolina,miguel,isabel,nicolas
+P8;Futbol;Seneca FC;Seneca United;2026-11-21;JUGADO;0;1;ana,luis,camila,jorge,maria,andres,juliana,felipe,daniela,santiago;paula,sebastian,natalia,ricardo,carolina,miguel,isabel,nicolas
+P9;Futbol;Seneca FC;Seneca United;2026-12-05;PROGRAMADO;0;0;;
+P10;Baloncesto;Tigres;Panteras;2026-10-06;JUGADO;68;60;ana,luis,maria,felipe,paula,sebastian,natalia;camila,jorge,andres,juliana,daniela
+P11;Baloncesto;Tigres;Panteras;2026-10-13;JUGADO;55;62;ana,luis,maria,felipe,paula,sebastian,natalia;camila,jorge,andres,juliana,daniela
+P12;Baloncesto;Tigres;Panteras;2026-10-20;JUGADO;71;70;ana,luis,maria,felipe,paula,sebastian,natalia;camila,jorge,andres,juliana,daniela
+P13;Baloncesto;Tigres;Panteras;2026-10-27;JUGADO;64;58;ana,luis,maria,felipe,paula,sebastian,natalia;camila,jorge,andres,juliana,daniela
+P14;Baloncesto;Tigres;Panteras;2026-11-03;JUGADO;50;66;ana,luis,maria,felipe,paula,sebastian,natalia;camila,jorge,andres,juliana,daniela
+P15;Baloncesto;Tigres;Panteras;2026-12-05;PROGRAMADO;0;0;;

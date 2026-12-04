@@ -1,1 +1,56 @@
 # idVenta;producto;cantidad;precioUnitario
+V1;Raqueta de tenis;1;350000
+V2;Tubo de pelotas;1;25000
+V3;Jugo natural;1;7000
+V3;Sandwich;1;12000
+V4;Agua;2;3000
+V4;Galletas de mani;1;4000
+V5;Balon de futbol;1;80000
+V6;Tubo de pelotas;2;25000
+V7;Jugo natural;1;7000
+V7;Sandwich;1;12000
+V8;Agua;2;3000
+V8;Galletas de mani;1;4000
+V9;Tubo de pelotas;1;25000
+V10;Jugo natural;1;7000
+V10;Sandwich;1;12000
+V11;Agua;2;3000
+V11;Galletas de mani;1;4000
+V12;Tubo de pelotas;2;25000
+V13;Jugo natural;1;7000
+V13;Sandwich;1;12000
+V14;Agua;2;3000
+V14;Galletas de mani;1;4000
+V15;Balon de futbol;1;80000
+V16;Tubo de pelotas;1;25000
+V17;Jugo natural;1;7000
+V17;Sandwich;1;12000
+V18;Agua;2;3000
+V18;Galletas de mani;1;4000
+V19;Tubo de pelotas;2;25000
+V20;Jugo natural;1;7000
+V20;Sandwich;1;12000
+V21;Agua;2;3000
+V21;Galletas de mani;1;4000
+V22;Tubo de pelotas;1;25000
+V23;Jugo natural;1;7000
+V23;Sandwich;1;12000
+V24;Agua;2;3000
+V24;Galletas de mani;1;4000
+V25;Balon de futbol;1;80000
+V26;Tubo de pelotas;2;25000
+V27;Jugo natural;1;7000
+V27;Sandwich;1;12000
+V28;Agua;2;3000
+V28;Galletas de mani;1;4000
+V29;Tubo de pelotas;1;25000
+V30;Jugo natural;1;7000
+V30;Sandwich;1;12000
+V31;Agua;2;3000
+V31;Galletas de mani;1;4000
+V32;Tubo de pelotas;2;25000
+V33;Jugo natural;1;7000
+V33;Sandwich;1;12000
+V34;Agua;2;3000
+V34;Galletas de mani;1;4000
+V35;Balon de futbol;1;80000

@@ -1,1 +1,63 @@
 # idSesion;socio;asistencia;nota;comentario
+S1;ana;FALTO;;
+S1;luis;ASISTIO;4;Buen trabajo en la sesion
+S1;camila;ASISTIO;5;Buen trabajo en la sesion
+S1;jorge;ASISTIO;3;Buen trabajo en la sesion
+S1;maria;ASISTIO;4;Buen trabajo en la sesion
+S1;andres;LLEGO_TARDE;5;Buen trabajo en la sesion
+S1;juliana;ASISTIO;3;Buen trabajo en la sesion
+S2;ana;ASISTIO;4;Buen trabajo en la sesion
+S2;luis;ASISTIO;5;Buen trabajo en la sesion
+S2;camila;ASISTIO;3;Buen trabajo en la sesion
+S2;jorge;ASISTIO;4;Buen trabajo en la sesion
+S2;maria;LLEGO_TARDE;5;Buen trabajo en la sesion
+S2;andres;ASISTIO;3;Buen trabajo en la sesion
+S2;juliana;FALTO;;
+S3;ana;ASISTIO;5;Buen trabajo en la sesion
+S3;luis;ASISTIO;3;Buen trabajo en la sesion
+S3;camila;ASISTIO;4;Buen trabajo en la sesion
+S3;jorge;LLEGO_TARDE;5;Buen trabajo en la sesion
+S3;maria;ASISTIO;3;Buen trabajo en la sesion
+S3;andres;FALTO;;
+S3;juliana;ASISTIO;5;Buen trabajo en la sesion
+S4;ana;ASISTIO;3;Buen trabajo en la sesion
+S4;luis;ASISTIO;4;Buen trabajo en la sesion
+S4;camila;LLEGO_TARDE;5;Buen trabajo en la sesion
+S4;jorge;ASISTIO;3;Buen trabajo en la sesion
+S4;maria;FALTO;;
+S4;andres;ASISTIO;5;Buen trabajo en la sesion
+S4;juliana;ASISTIO;3;Buen trabajo en la sesion
+S5;ana;ASISTIO;4;Buen trabajo en la sesion
+S5;luis;LLEGO_TARDE;5;Buen trabajo en la sesion
+S5;camila;ASISTIO;3;Buen trabajo en la sesion
+S5;jorge;FALTO;;
+S5;maria;ASISTIO;5;Buen trabajo en la sesion
+S5;andres;ASISTIO;3;Buen trabajo en la sesion
+S5;juliana;LLEGO_TARDE;4;Buen trabajo en la sesion
+S6;ana;LLEGO_TARDE;5;Buen trabajo en la sesion
+S6;luis;ASISTIO;3;Buen trabajo en la sesion
+S6;camila;FALTO;;
+S6;jorge;ASISTIO;5;Buen trabajo en la sesion
+S6;maria;ASISTIO;3;Buen trabajo en la sesion
+S6;andres;LLEGO_TARDE;4;Buen trabajo en la sesion
+S6;juliana;ASISTIO;5;Buen trabajo en la sesion
+S7;diego;FALTO;;
+S7;valentina;ASISTIO;4;Buena tecnica
+S7;luis;ASISTIO;5;Buena tecnica
+S7;ana;ASISTIO;3;Buena tecnica
+S7;camila;ASISTIO;4;Buena tecnica
+S8;diego;ASISTIO;4;Buena tecnica
+S8;valentina;ASISTIO;5;Buena tecnica
+S8;luis;ASISTIO;3;Buena tecnica
+S8;ana;ASISTIO;4;Buena tecnica
+S8;camila;ASISTIO;5;Buena tecnica
+S9;diego;ASISTIO;5;Buena tecnica
+S9;valentina;ASISTIO;3;Buena tecnica
+S9;luis;ASISTIO;4;Buena tecnica
+S9;ana;ASISTIO;5;Buena tecnica
+S9;camila;FALTO;;
+S10;diego;ASISTIO;3;Buena tecnica
+S10;valentina;ASISTIO;4;Buena tecnica
+S10;luis;ASISTIO;5;Buena tecnica
+S10;ana;FALTO;;
+S10;camila;ASISTIO;4;Buena tecnica

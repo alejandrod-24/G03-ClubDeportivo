@@ -9,3 +9,4 @@ INDIVIDUAL;MESA-2;Mesa de tenis de mesa exterior;Tenis de mesa;2;true;false
 CONJUNTO;FUT-1;Cancha de futbol;Futbol;22;true
 CONJUNTO;BAL-1;Coliseo de baloncesto;Baloncesto;12;true
 CONJUNTO;VOL-1;Cancha de voleibol;Voleibol;12;true
+INDIVIDUAL;TEN-4;Cancha de tenis 4;Tenis;2;true;false

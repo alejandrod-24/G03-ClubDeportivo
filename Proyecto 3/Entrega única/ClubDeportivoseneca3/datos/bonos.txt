@@ -1,1 +1,3 @@
 # codigoTorneo;login;porcentaje;usado
+T-4;luis;10;false
+T-10;sara.m;10;false

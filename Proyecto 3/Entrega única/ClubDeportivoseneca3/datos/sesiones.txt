@@ -1,1 +1,14 @@
 # id;entrenador;instalacion;inicio;duracionMinutos;cancelada;convocados
+S1;carlos;FUT-1;2026-11-03T17:00;90;false;ana,luis,camila,jorge,maria,andres,juliana
+S2;carlos;FUT-1;2026-11-05T17:00;90;false;ana,luis,camila,jorge,maria,andres,juliana
+S3;carlos;FUT-1;2026-11-10T17:00;90;false;ana,luis,camila,jorge,maria,andres,juliana
+S4;carlos;FUT-1;2026-11-12T17:00;90;false;ana,luis,camila,jorge,maria,andres,juliana
+S5;carlos;FUT-1;2026-11-17T17:00;90;false;ana,luis,camila,jorge,maria,andres,juliana
+S6;carlos;FUT-1;2026-11-19T17:00;90;false;ana,luis,camila,jorge,maria,andres,juliana
+S7;laura;TEN-1;2026-11-04T16:00;60;false;diego,valentina,luis,ana,camila
+S8;laura;TEN-1;2026-11-11T16:00;60;false;diego,valentina,luis,ana,camila
+S9;laura;TEN-1;2026-11-18T16:00;60;false;diego,valentina,luis,ana,camila
+S10;laura;TEN-1;2026-11-25T16:00;60;false;diego,valentina,luis,ana,camila
+S11;carlos;FUT-1;2026-12-04T17:00;90;false;ana,luis,camila,jorge,maria,andres,juliana
+S12;carlos;FUT-1;2026-12-08T17:00;90;false;ana,luis,camila,jorge,maria,andres,juliana
+S13;carlos;FUT-1;2026-12-10T17:00;90;false;ana,luis,camila,jorge,maria,andres,juliana

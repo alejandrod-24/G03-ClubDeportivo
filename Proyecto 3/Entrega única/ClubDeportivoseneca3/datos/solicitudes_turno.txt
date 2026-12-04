@@ -1,1 +1,3 @@
 # id;turno;nuevaHoraInicio;nuevaHoraFin;estado
+C1;T19;09:00;15:00;PENDIENTE
+C2;T16;08:00;14:00;PENDIENTE

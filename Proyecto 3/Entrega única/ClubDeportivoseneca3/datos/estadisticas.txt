@@ -1,1 +1,5 @@
 # idPartido;deporte;login;valores (Futbol: goles;asistencias;amarillas;roja | Baloncesto: puntos;rebotes | Voleibol: aces;bloqueos | Tenis y Padel: sets;games;aces;errores | Tenis de mesa: sets;puntos)
+P8;Futbol;felipe;0;0;2;false
+P8;Futbol;daniela;0;0;0;true
+P8;Futbol;ana;2;1;0;false
+P8;Futbol;luis;1;2;1;false
