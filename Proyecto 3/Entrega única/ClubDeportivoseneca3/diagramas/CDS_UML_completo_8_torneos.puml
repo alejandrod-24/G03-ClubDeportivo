@@ -46,11 +46,14 @@ package torneos {
     + getParticipanteA() : ParticipanteTorneo
     + getParticipanteB() : ParticipanteTorneo
     + getGanador() : ParticipanteTorneo
-    + getPerdedor() : ParticipanteTorneo
     + getMarcador() : String
     + esBye() : boolean
     + estaJugado() : boolean
     + tieneRivales() : boolean
+    + getPerdedor() : ParticipanteTorneo
+    ~ ubicar(participante : ParticipanteTorneo, ladoA : boolean) : void
+    ~ declararBye() : void
+    ~ registrar(ganador : ParticipanteTorneo, marcador : String) : void
   }
   enum EstadoTorneo {
     INSCRIPCIONES_ABIERTAS
@@ -96,8 +99,13 @@ package torneos {
     + {static} MAXIMO_CUPOS : int = 64
     + {static} DIAS_LIBERACION : int = 2
     - codigo : String {readOnly}
+    - deporte : Deporte {readOnly}
+    - categoria : Categoria {readOnly}
+    - nivel : Nivel {readOnly}
+    - modalidad : Modalidad {readOnly}
     - cupos : int {readOnly}
     - fecha : LocalDate {readOnly}
+    - tipo : TipoTorneo {readOnly}
     - porcentajeBono : int {readOnly}
     - tarifa : long {readOnly}
     - premio : long {readOnly}
@@ -110,12 +118,14 @@ package torneos {
     - beneficiarioPremio : String
     - premios : List<String> {readOnly}
     + Torneo(codigo : String, deporte : Deporte, categoria : Categoria, nivel : Nivel, modalidad : Modalidad, cupos : int, fecha : LocalDate, tipo : TipoTorneo, porcentajeBono : int, tarifa : long, premio : long)
+    - Torneo(codigo : String, deporte : Deporte, categoria : Categoria, nivel : Nivel, modalidad : Modalidad, cupos : int, fecha : LocalDate, tipo : TipoTorneo, porcentajeBono : int, tarifa : long, premio : long, validarFecha : boolean)
     + {static} restaurar(codigo : String, deporte : Deporte, categoria : Categoria, nivel : Nivel, modalidad : Modalidad, cupos : int, fecha : LocalDate, tipo : TipoTorneo, porcentajeBono : int, tarifa : long, premio : long) : Torneo
     - {static} validarRecreativo(porcentajeBono : int, tarifa : long, premio : long) : void
     - {static} validarCompetitivo(cupos : int, tarifa : long, premio : long) : void
     + {static} esPotenciaDeDos(cupos : int) : boolean
     + {static} calcularCuposPreferenciales(cupos : int) : int
     + {static} esPremioValido(premio : long) : boolean
+    - {static} soloCeros(texto : String) : boolean
     + getCodigo() : String
     + getDeporte() : Deporte
     + getCategoria() : Categoria
@@ -132,11 +142,15 @@ package torneos {
     + esDobles() : boolean
     + getInscritos() : List<ParticipanteTorneo>
     + getSiembra() : List<ParticipanteTorneo>
+    + premiosEntregados() : boolean
+    + getBeneficiarioPremioEfectivo() : String
+    + getPremios() : List<String>
     + getCuposPreferenciales() : int
     + getCuposRegulares() : int
     + preferencialesLiberados() : boolean
     + getCuposPreferencialesLibres() : int
     + getCuposRegularesLibres() : int
+    - contarInscritos(preferencial : boolean) : int
     + asignarCupo(elegiblePreferencial : boolean) : boolean
     + inscribir(participante : ParticipanteTorneo) : void
     + retirar(participante : ParticipanteTorneo) : void
@@ -159,9 +173,6 @@ package torneos {
     + getPosiciones() : List<ParticipanteTorneo>
     + exigirPremiosPendientes() : void
     + registrarPremios(entregados : List<String>, beneficiario : String) : void
-    + premiosEntregados() : boolean
-    + getBeneficiarioPremioEfectivo() : String
-    + getPremios() : List<String>
     + getDescripcion() : String
     + generarHistorial() : String
   }

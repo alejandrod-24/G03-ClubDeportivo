@@ -1,0 +1,272 @@
+@startuml
+' ============================================================
+' Club Deportivo Séneca (CDS) - Diseño completo: interfaz (empleados)
+' Proyecto 3 - Entrega única. Generado a partir del código del proyecto.
+' Los programas de prueba (paquete pruebas) y los toString() no se dibujan.
+' ============================================================
+!pragma layout smetana
+title Club Deportivo Séneca - Diseño completo: interfaz (empleados)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor<<externa>> #F4F4F4
+  BorderColor<<externa>> #AAAAAA
+  FontColor<<externa>> #888888
+  StereotypeFontColor<<externa>> #AAAAAA
+}
+hide <<externa>> members
+set separator none
+
+package interfaz.empleado {
+  class PanelAnaliticas {
+    - {static} ANALITICAS_JUGADOR : String = "analiticasJugador"
+    - {static} ANALITICAS_GRUPO : String = "analiticasGrupo"
+    - ventana : VentanaEmpleado {readOnly}
+    - areaResultados : JTextArea
+    - textoDesde : JTextField
+    - textoHasta : JTextField
+    - textoJugador : JTextField
+    - comboDeporte : JComboBox<String>
+    - textoEquipo : JTextField
+    + PanelAnaliticas(ventana : VentanaEmpleado)
+    + actionPerformed(e : ActionEvent) : void
+  }
+  class PanelCompetencias {
+    - {static} INSCRIBIR_EQUIPO : String = "inscribirEquipo"
+    - {static} DEFINIR_NOMINA : String = "definirNomina"
+    - {static} PROGRAMAR_PARTIDO : String = "programarPartido"
+    - {static} REGISTRAR_PARTIDO : String = "registrarPartido"
+    - {static} VER : String = "ver"
+    - ventana : VentanaEmpleado {readOnly}
+    - areaResultados : JTextArea
+    - textoCompetencia : JTextField
+    - textoTemporada : JTextField
+    - comboDeporte : JComboBox<String>
+    - textoEquipo : JTextField
+    - textoNomina : JTextField
+    - textoRival : JTextField
+    - textoEscenario : JTextField
+    - textoFecha : JTextField
+    - comboFase : JComboBox<Fase>
+    - textoId : JTextField
+    - textoAlineacion : JTextField
+    - textoMarcadorClub : JTextField
+    - textoMarcadorRival : JTextField
+    + PanelCompetencias(ventana : VentanaEmpleado)
+    + actualizar() : void
+    - leerTemporada() : int
+    + actionPerformed(e : ActionEvent) : void
+    - terminar(mensaje : String) : void
+  }
+  class PanelEntrenamientos {
+    - {static} PLANIFICAR : String = "planificar"
+    - {static} MODIFICAR : String = "modificar"
+    - {static} CANCELAR : String = "cancelar"
+    - {static} ASISTENCIA : String = "asistencia"
+    - {static} EVALUACION : String = "evaluacion"
+    - {static} ASIGNAR_NIVEL : String = "asignarNivel"
+    - {static} AGENDA : String = "agenda"
+    - ventana : VentanaEmpleado {readOnly}
+    - areaResultados : JTextArea
+    - textoId : JTextField
+    - textoInstalacion : JTextField
+    - textoFecha : JTextField
+    - textoHora : JTextField
+    - textoDuracion : JTextField
+    - textoConvocados : JTextField
+    - textoConvocado : JTextField
+    - comboAsistencia : JComboBox<Asistencia>
+    - textoNota : JTextField
+    - textoComentario : JTextField
+    - comboDeporte : JComboBox<String>
+    - textoSocio : JTextField
+    - comboNivel : JComboBox<Nivel>
+    + PanelEntrenamientos(ventana : VentanaEmpleado)
+    + actualizar() : void
+    - leerInicio() : LocalDateTime
+    - leerDuracion() : int
+    + actionPerformed(e : ActionEvent) : void
+    - terminar(mensaje : String) : void
+    - terminarSesion(id : String, mensaje : String) : void
+  }
+  class PanelPartidos {
+    - {static} PROGRAMAR_INTERNO : String = "programarInterno"
+    - {static} RESULTADO_INTERNO : String = "resultadoInterno"
+    - {static} ESTADISTICA : String = "estadistica"
+    - {static} NO_JUGADO : String = "noJugado"
+    - {static} SANCIONES : String = "sanciones"
+    - {static} RESULTADO_PRACTICA : String = "resultadoPractica"
+    - ventana : VentanaEmpleado {readOnly}
+    - areaResultados : JTextArea
+    - comboDeporte : JComboBox<String>
+    - textoLocal : JTextField
+    - textoVisitante : JTextField
+    - textoFecha : JTextField
+    - textoId : JTextField
+    - textoAlineacionLocal : JTextField
+    - textoAlineacionVisitante : JTextField
+    - textoMarcadorLocal : JTextField
+    - textoMarcadorVisitante : JTextField
+    - textoJugador : JTextField
+    + PanelPartidos(ventana : VentanaEmpleado)
+    + actionPerformed(e : ActionEvent) : void
+    - leerMarcadorLocal() : int
+    - leerMarcadorVisitante() : int
+    - terminar(mensaje : String) : void
+    - leerEstadistica(deporte : String, login : String) : EstadisticaPartido
+    - pedirEntero(mensaje : String) : int
+    - pedirSiNo(mensaje : String) : boolean
+  }
+  class PanelTurnosYSugerencias {
+    - {static} MIS_TURNOS : String = "misTurnos"
+    - {static} SOLICITAR_CAMBIO : String = "solicitarCambio"
+    - {static} MIS_SOLICITUDES : String = "misSolicitudes"
+    - {static} SUGERIR : String = "sugerir"
+    - {static} MIS_SUGERENCIAS : String = "misSugerencias"
+    - ventana : VentanaEmpleado {readOnly}
+    - areaResultados : JTextArea
+    - textoTurno : JTextField
+    - textoInicio : JTextField
+    - textoFin : JTextField
+    - textoNombre : JTextField
+    - textoCategoria : JTextField
+    - textoPrecio : JTextField
+    - textoAlergenos : JTextField
+    + PanelTurnosYSugerencias(ventana : VentanaEmpleado)
+    + actualizar() : void
+    + actionPerformed(e : ActionEvent) : void
+    - mostrarSolicitudes() : void
+    - mostrarSugerencias() : void
+  }
+  class VentanaEmpleado {
+    + VentanaEmpleado(ventanaLogin : VentanaLogin)
+    # armarPaneles() : void
+  }
+}
+package administracion {
+  class SolicitudCambioTurno <<externa>>
+  class SugerenciaProducto <<externa>>
+}
+package competencias {
+  enum Fase <<externa>>
+}
+package deportes {
+  abstract class Deporte <<externa>>
+  class DeporteConjunto <<externa>>
+  class DeporteIndividual <<externa>>
+  enum Nivel <<externa>>
+}
+package entrenamiento {
+  enum Asistencia <<externa>>
+  class SesionEntrenamiento <<externa>>
+}
+package global {
+  class Club <<externa>>
+  class Reloj <<externa>>
+}
+package interfaz.comun {
+  class Formulario <<externa>>
+  class PanelBotonesTorneoEntrenador <<externa>>
+  class PanelBotonesTorneoJugador <<externa>>
+  class PanelCompra <<externa>>
+  class PanelConsultas <<externa>>
+  class PanelPuntosYBonos <<externa>>
+  class PanelTorneos <<externa>>
+}
+package interfaz.principal {
+  interface Actualizable <<externa>>
+  abstract class VentanaPrincipal <<externa>>
+}
+package partidos {
+  class EstadisticaBaloncesto <<externa>>
+  class EstadisticaFutbol <<externa>>
+  class EstadisticaPadel <<externa>>
+  abstract class EstadisticaPartido <<externa>>
+  class EstadisticaTenis <<externa>>
+  class EstadisticaTenisDeMesa <<externa>>
+  class EstadisticaVoleibol <<externa>>
+  class PartidoCompetencia <<externa>>
+  class PartidoInterno <<externa>>
+}
+package personas {
+  class Entrenador <<externa>>
+}
+package java.awt.event {
+  interface ActionListener <<externa>>
+}
+package javax.swing {
+  class JPanel <<externa>>
+}
+JPanel <|-- PanelAnaliticas
+ActionListener <|.. PanelAnaliticas
+PanelAnaliticas --> "1" VentanaEmpleado : ventana
+PanelAnaliticas ..> Deporte
+PanelAnaliticas ..> Reloj
+PanelAnaliticas ..> Club
+PanelAnaliticas ..> Formulario
+JPanel <|-- PanelCompetencias
+ActionListener <|.. PanelCompetencias
+Actualizable <|.. PanelCompetencias
+PanelCompetencias --> "1" VentanaEmpleado : ventana
+PanelCompetencias ..> Fase
+PanelCompetencias ..> DeporteConjunto
+PanelCompetencias ..> PartidoCompetencia
+PanelCompetencias ..> Club
+PanelCompetencias ..> Formulario
+JPanel <|-- PanelEntrenamientos
+ActionListener <|.. PanelEntrenamientos
+Actualizable <|.. PanelEntrenamientos
+PanelEntrenamientos --> "1" VentanaEmpleado : ventana
+PanelEntrenamientos ..> Asistencia
+PanelEntrenamientos ..> Nivel
+PanelEntrenamientos ..> DeporteIndividual
+PanelEntrenamientos ..> SesionEntrenamiento
+PanelEntrenamientos ..> Club
+PanelEntrenamientos ..> Formulario
+JPanel <|-- PanelPartidos
+ActionListener <|.. PanelPartidos
+PanelPartidos --> "1" VentanaEmpleado : ventana
+PanelPartidos ..> DeporteConjunto
+PanelPartidos ..> EstadisticaBaloncesto
+PanelPartidos ..> EstadisticaFutbol
+PanelPartidos ..> EstadisticaPadel
+PanelPartidos ..> EstadisticaPartido
+PanelPartidos ..> EstadisticaTenis
+PanelPartidos ..> EstadisticaTenisDeMesa
+PanelPartidos ..> EstadisticaVoleibol
+PanelPartidos ..> PartidoInterno
+PanelPartidos ..> Club
+PanelPartidos ..> Formulario
+JPanel <|-- PanelTurnosYSugerencias
+ActionListener <|.. PanelTurnosYSugerencias
+Actualizable <|.. PanelTurnosYSugerencias
+PanelTurnosYSugerencias --> "1" VentanaEmpleado : ventana
+PanelTurnosYSugerencias ..> SolicitudCambioTurno
+PanelTurnosYSugerencias ..> SugerenciaProducto
+PanelTurnosYSugerencias ..> Club
+PanelTurnosYSugerencias ..> Formulario
+VentanaPrincipal <|-- VentanaEmpleado
+VentanaEmpleado *-- PanelTurnosYSugerencias
+VentanaEmpleado *-- PanelTorneos
+VentanaEmpleado *-- PanelBotonesTorneoJugador
+VentanaEmpleado *-- PanelBotonesTorneoEntrenador
+VentanaEmpleado *-- PanelCompra
+VentanaEmpleado *-- PanelPuntosYBonos
+VentanaEmpleado *-- PanelPartidos
+VentanaEmpleado *-- PanelCompetencias
+VentanaEmpleado *-- PanelEntrenamientos
+VentanaEmpleado *-- PanelAnaliticas
+VentanaEmpleado *-- PanelConsultas
+VentanaEmpleado ..> Entrenador
+legend right
+  **Cómo leer este diagrama**
+  ~-- asociación (~--> navegable en un sentido)
+  *~-- composición
+  <|~-- generalización (herencia)
+  <|.. realización (implementa una interface)
+  ..> dependencia (usa)
+  En gris: clases de otros diagramas o de Swing.
+endlegend
+@enduml

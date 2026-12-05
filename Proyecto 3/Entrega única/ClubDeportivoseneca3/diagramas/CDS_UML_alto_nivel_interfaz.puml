@@ -1,0 +1,163 @@
+@startuml
+' ============================================================
+' Club Deportivo Séneca (CDS) - Diagrama de clases de alto nivel de la interfaz
+' Proyecto 3 - Entrega única. Generado a partir del código del proyecto.
+' Los programas de prueba (paquete pruebas) y los toString() no se dibujan.
+' ============================================================
+!pragma layout smetana
+title Club Deportivo Séneca - Diagrama de clases de alto nivel de la interfaz
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor<<externa>> #F4F4F4
+  BorderColor<<externa>> #AAAAAA
+  FontColor<<externa>> #888888
+  StereotypeFontColor<<externa>> #AAAAAA
+}
+hide <<externa>> members
+set separator none
+
+hide members
+left to right direction
+package interfaz.administrador {
+  class PanelDeportesEInstalaciones <<JPanel>>
+  class PanelInventario <<JPanel, Actualizable>>
+  class PanelPersonas <<JPanel, Actualizable>>
+  class PanelReportes <<JPanel>>
+  class PanelTurnos <<JPanel, Actualizable>>
+  class VentanaAdministrador
+  class VentanaCrearTorneo <<JFrame>>
+}
+package interfaz.comun {
+  class Formulario
+  class PanelBotonesTorneoAdmin <<JPanel>>
+  class PanelBotonesTorneoEntrenador <<JPanel>>
+  class PanelBotonesTorneoJugador <<JPanel>>
+  class PanelCompra <<JPanel, Actualizable>>
+  class PanelConsultas <<JPanel, Actualizable>>
+  class PanelLlaves <<JPanel>>
+  class PanelPuntosYBonos <<JPanel, Actualizable>>
+  class PanelTorneos <<JPanel, Actualizable>>
+}
+package interfaz.empleado {
+  class PanelAnaliticas <<JPanel>>
+  class PanelCompetencias <<JPanel, Actualizable>>
+  class PanelEntrenamientos <<JPanel, Actualizable>>
+  class PanelPartidos <<JPanel>>
+  class PanelTurnosYSugerencias <<JPanel, Actualizable>>
+  class VentanaEmpleado
+}
+package interfaz.graficas {
+  abstract class Grafica <<JPanel>>
+  class GraficaBarras
+  class GraficaLineas
+  class GraficaPastel
+  class PanelGraficas <<JPanel, Actualizable>>
+}
+package interfaz.jugador {
+  class PanelEquiposYAcademias <<JPanel, Actualizable>>
+  class PanelInstalaciones <<JPanel, Actualizable>>
+  class PanelMiCuenta <<JPanel, Actualizable>>
+  class VentanaJugador
+}
+package interfaz.login {
+  class PanelLogin <<JPanel>>
+  class VentanaLogin <<JFrame>>
+  class VentanaRegistro <<JFrame>>
+}
+package interfaz.principal {
+  interface Actualizable
+  class PanelEncabezado <<JPanel>>
+  class PanelMenu <<JPanel>>
+  class PanelReloj <<JPanel>>
+  abstract class VentanaPrincipal <<JFrame>>
+}
+package dominio {
+  class Club <<externa>>
+  class Persistencia <<externa>>
+  class Persona <<externa>>
+  class Torneo <<externa>>
+  class Encuentro <<externa>>
+}
+VentanaPrincipal <|-- VentanaAdministrador
+VentanaAdministrador --> "1" VentanaCrearTorneo : ventanaCrearTorneo
+VentanaAdministrador *-- PanelTorneos
+VentanaAdministrador *-- PanelBotonesTorneoAdmin
+VentanaAdministrador *-- PanelPersonas
+VentanaAdministrador *-- PanelDeportesEInstalaciones
+VentanaAdministrador *-- PanelInventario
+VentanaAdministrador *-- PanelTurnos
+VentanaAdministrador *-- PanelReportes
+VentanaAdministrador *-- PanelGraficas
+VentanaAdministrador *-- PanelConsultas
+VentanaCrearTorneo --> "1" PanelTorneos : pTorneos
+PanelBotonesTorneoAdmin --> "1" PanelTorneos : pTorneos
+PanelBotonesTorneoEntrenador --> "1" PanelTorneos : pTorneos
+PanelBotonesTorneoJugador --> "1" PanelTorneos : pTorneos
+PanelLlaves --> "1" Torneo : torneo
+PanelLlaves --> "1" Encuentro : seleccionado
+PanelLlaves --> "0..*" Encuentro : dibujados
+PanelTorneos --> "1" PanelLlaves : pLlaves
+VentanaPrincipal <|-- VentanaEmpleado
+VentanaEmpleado *-- PanelTurnosYSugerencias
+VentanaEmpleado *-- PanelTorneos
+VentanaEmpleado *-- PanelBotonesTorneoJugador
+VentanaEmpleado *-- PanelBotonesTorneoEntrenador
+VentanaEmpleado *-- PanelCompra
+VentanaEmpleado *-- PanelPuntosYBonos
+VentanaEmpleado *-- PanelPartidos
+VentanaEmpleado *-- PanelCompetencias
+VentanaEmpleado *-- PanelEntrenamientos
+VentanaEmpleado *-- PanelAnaliticas
+VentanaEmpleado *-- PanelConsultas
+Grafica <|-- GraficaBarras
+Grafica <|-- GraficaLineas
+Grafica <|-- GraficaPastel
+PanelGraficas --> "1" GraficaPastel : gPastel
+PanelGraficas --> "1" GraficaBarras : gBarras
+PanelGraficas --> "1" GraficaLineas : gLineas
+VentanaPrincipal <|-- VentanaJugador
+VentanaJugador *-- PanelTorneos
+VentanaJugador *-- PanelBotonesTorneoJugador
+VentanaJugador *-- PanelMiCuenta
+VentanaJugador *-- PanelEquiposYAcademias
+VentanaJugador *-- PanelInstalaciones
+VentanaJugador *-- PanelCompra
+VentanaJugador *-- PanelPuntosYBonos
+VentanaJugador *-- PanelConsultas
+VentanaLogin --> "1" Club : club
+VentanaLogin --> "1" Persistencia : persistencia
+VentanaLogin --> "1" PanelLogin : pLogin
+VentanaLogin --> "1" PanelReloj : pReloj
+VentanaLogin --> "1" VentanaRegistro : ventanaRegistro
+VentanaLogin ..> VentanaAdministrador : abre
+VentanaLogin ..> VentanaEmpleado : abre
+VentanaLogin ..> VentanaJugador : abre
+VentanaPrincipal --> "1" Club : club
+VentanaPrincipal --> "1" Persona : usuario
+VentanaPrincipal --> "1" PanelEncabezado : pEncabezado
+VentanaPrincipal --> "1" PanelMenu : pMenu
+VentanaPrincipal --> "1" PanelReloj : pReloj
+PanelGraficas ..> Club : datos de las gráficas
+note as NDominio
+  Todos los paneles reciben su ventana en el constructor (atributo ventana)
+  y solo hablan con el dominio por medio del **Club** (ventana.getClub()):
+  leen los campos, llaman un método del Club, guardan y muestran el
+  resultado o el mensaje de la excepción. Los objetos que muestran en las
+  listas (Torneo, Producto, Persona, Turno...) se los da el Club.
+  Todos usan Formulario para armar las cajas y leer los campos.
+  Los estereotipos dicen de qué clase de Swing heredan y si son Actualizable.
+  El detalle está en los diagramas completos 9 a 14.
+end note
+legend right
+  **Cómo leer este diagrama**
+  ~-- asociación (~--> navegable en un sentido)
+  *~-- composición
+  <|~-- generalización (herencia)
+  <|.. realización (implementa una interface)
+  ..> dependencia (usa)
+  En gris: clases de otros diagramas o de Swing.
+endlegend
+@enduml

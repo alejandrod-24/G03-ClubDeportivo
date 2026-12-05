@@ -1,0 +1,119 @@
+@startuml
+' ============================================================
+' Club Deportivo Séneca (CDS) - Diseño completo: interfaz (gráficas)
+' Proyecto 3 - Entrega única. Generado a partir del código del proyecto.
+' Los programas de prueba (paquete pruebas) y los toString() no se dibujan.
+' ============================================================
+!pragma layout smetana
+title Club Deportivo Séneca - Diseño completo: interfaz (gráficas)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor<<externa>> #F4F4F4
+  BorderColor<<externa>> #AAAAAA
+  FontColor<<externa>> #888888
+  StereotypeFontColor<<externa>> #AAAAAA
+}
+hide <<externa>> members
+set separator none
+
+package interfaz.graficas {
+  abstract class Grafica {
+    # {static} MARGEN : int = 40
+    - {static} ALTO_TITULO : int = 30
+    # {static} COLORES : Color[]
+    - titulo : String
+    # datos : Map<String, Long>
+    # Grafica()
+    + setDatos(titulo : String, datos : Map<String, Long>) : void
+    # paintComponent(g : Graphics) : void
+    # {abstract} dibujar(g : Graphics, x : int, y : int, ancho : int, alto : int) : void
+    # total() : long
+    # maximo() : long
+  }
+  class GraficaBarras {
+    + GraficaBarras()
+    # dibujar(g : Graphics, x : int, y : int, ancho : int, alto : int) : void
+  }
+  class GraficaLineas {
+    + GraficaLineas()
+    # dibujar(g : Graphics, x : int, y : int, ancho : int, alto : int) : void
+  }
+  class GraficaPastel {
+    + GraficaPastel()
+    # dibujar(g : Graphics, x : int, y : int, ancho : int, alto : int) : void
+  }
+  class PanelGraficas {
+    - {static} PASTEL_EQUIPO : String = "pastelEquipo"
+    - {static} PASTEL_JUGADOR : String = "pastelJugador"
+    - {static} BARRAS : String = "barras"
+    - {static} LINEAS : String = "lineas"
+    - {static} ADICIONAL : String = "adicional"
+    - ventana : VentanaPrincipal {readOnly}
+    - textoDeporteResultados : JTextField
+    - textoEquipo : JTextField
+    - textoJugador : JTextField
+    - textoTemporada : JTextField
+    - checkInternos : JCheckBox
+    - checkCompetencias : JCheckBox
+    - textoDesdeIngresos : JTextField
+    - textoDeporteRanking : JTextField
+    - textoJugadorRanking : JTextField
+    - textoDesdeRanking : JTextField
+    - textoHastaRanking : JTextField
+    - textoDeporteOcupacion : JTextField
+    - carta : CardLayout
+    - pDibujo : JPanel
+    - gPastel : GraficaPastel
+    - gBarras : GraficaBarras
+    - gLineas : GraficaLineas
+    - ultimoComando : String
+    + PanelGraficas(ventana : VentanaPrincipal)
+    + actualizar() : void
+    + actionPerformed(e : ActionEvent) : void
+    - mostrar(comando : String) : void
+  }
+}
+package global {
+  class Club <<externa>>
+  class Reloj <<externa>>
+}
+package interfaz.comun {
+  class Formulario <<externa>>
+}
+package interfaz.principal {
+  interface Actualizable <<externa>>
+  abstract class VentanaPrincipal <<externa>>
+}
+package java.awt.event {
+  interface ActionListener <<externa>>
+}
+package javax.swing {
+  class JPanel <<externa>>
+}
+JPanel <|-- Grafica
+Grafica <|-- GraficaBarras
+Grafica <|-- GraficaLineas
+Grafica <|-- GraficaPastel
+JPanel <|-- PanelGraficas
+ActionListener <|.. PanelGraficas
+Actualizable <|.. PanelGraficas
+PanelGraficas --> "1" VentanaPrincipal : ventana
+PanelGraficas --> "1" GraficaPastel : gPastel
+PanelGraficas --> "1" GraficaBarras : gBarras
+PanelGraficas --> "1" GraficaLineas : gLineas
+PanelGraficas ..> Club
+PanelGraficas ..> Reloj
+PanelGraficas ..> Formulario
+legend right
+  **Cómo leer este diagrama**
+  ~-- asociación (~--> navegable en un sentido)
+  *~-- composición
+  <|~-- generalización (herencia)
+  <|.. realización (implementa una interface)
+  ..> dependencia (usa)
+  En gris: clases de otros diagramas o de Swing.
+endlegend
+@enduml

@@ -1,7 +1,7 @@
 @startuml
 ' ============================================================
 ' Club Deportivo Séneca (CDS) - Diagrama de diseño completo: Club (raíz del dominio)
-' Entrega 2 - Proyecto 1. Generado a partir del código de main (commit e0df831).
+' Proyecto 3 - Entrega única. Generado a partir del código del proyecto.
 ' Los programas de prueba (paquete pruebas) y los toString() no se dibujan.
 ' ============================================================
 !pragma layout smetana
@@ -23,6 +23,7 @@ set separator none
 package global {
   class Club {
     + {static} TOP_PREFERENCIAL : int = 10
+    + {static} DIAS_INGRESOS : int = 5
     - personas : Map<String, Persona> {readOnly}
     - deportes : List<Deporte> {readOnly}
     - competencias : List<Competencia> {readOnly}
@@ -242,6 +243,42 @@ package global {
     - {static} sumarResultado(balance : Map<String, int[]>, equipo : Equipo, aFavor : int, enContra : int) : void
     - {static} validarPeriodo(desde : LocalDate, hasta : LocalDate) : void
     - {static} enPeriodo(fecha : LocalDate, desde : LocalDate, hasta : LocalDate) : boolean
+    .. Torneos internos y registro con correo (proyecto 2) ..
+    + getTorneos() : List<Torneo>
+    + agregarTorneo(torneo : Torneo) : void
+    + buscarTorneo(codigo : String) : Torneo
+    + getBonos() : List<BonoDescuento>
+    + agregarBono(bono : BonoDescuento) : void
+    + registrarseConCorreo(nombre : String, correo : String, password : String) : Persona
+    + crearTorneo(deporte : String, categoria : Categoria, nivel : Nivel, modalidad : Modalidad, cupos : int, fecha : LocalDate, tipo : TipoTorneo, porcentajeBono : int, tarifa : long, premio : long) : Torneo
+    + iniciarTorneo(codigo : String) : Torneo
+    - rankingDe(torneo : Torneo, participante : ParticipanteTorneo) : Integer
+    + registrarResultadoTorneo(codigo : String, idEncuentro : String, ganador : String, marcador : String) : Encuentro
+    + entregarPremiosTorneo(codigo : String) : List<String>
+    + inscribirseEnTorneo(codigo : String) : ParticipanteTorneo
+    - inscribirJugadores(torneo : Torneo, integrantes : List<Persona>) : ParticipanteTorneo
+    + inscribirParejaEnTorneo(codigo : String, loginCompanero : String) : ParticipanteTorneo
+    - validarJugadorDeTorneo(torneo : Torneo, p : Persona) : void
+    - estaDeTurno(empleado : Empleado, fecha : LocalDate) : boolean
+    - inscripcionAcademia(torneo : Torneo, p : Persona) : InscripcionAcademia
+    - estaEntreLosMejores(torneo : Torneo, integrantes : List<Persona>) : boolean
+    + salirseDeTorneo(codigo : String) : void
+    + inscribirEquipoEnTorneo(codigo : String, deporte : String, nombreEquipo : String) : ParticipanteTorneo
+    + retirarEquipoDeTorneo(codigo : String, deporte : String, nombreEquipo : String) : void
+    - participanteDeEquipo(torneo : Torneo, equipo : Equipo) : ParticipanteTorneo
+    + consultarTorneos(filtro : EstadoTorneo) : List<Torneo>
+    + consultarTorneo(codigo : String) : Torneo
+    + consultarHistorialTorneo(codigo : String) : String
+    + consultarBonos() : List<BonoDescuento>
+    - exigirJugador() : Persona
+    .. Datos de las gráficas (proyecto 3) ..
+    + resultadosDeEquipo(deporte : String, nombreEquipo : String, temporada : int, internos : boolean, competencias : boolean) : Map<String, Long>
+    - {static} contarResultado(conteo : Map<String, Long>, aFavor : int, enContra : int) : void
+    + resultadosDeJugador(deporte : String, login : String, temporada : int) : Map<String, Long>
+    - {static} conteoDeResultados() : Map<String, Long>
+    + ingresosPorRubro(desde : LocalDate) : Map<String, Long>
+    + evolucionRanking(deporte : String, login : String, desde : LocalDate, hasta : LocalDate) : Map<String, Long>
+    + ocupacionPorHora(deporte : String) : Map<String, Long>
   }
 }
 

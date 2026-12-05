@@ -1,0 +1,283 @@
+@startuml
+title Club Deportivo Séneca - Diagrama de clases (alto nivel)
+
+hide empty members
+hide members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 45
+skinparam ArrowColor #444444
+skinparam ArrowThickness 1
+skinparam class {
+  BackgroundColor #FFFFE0
+  BorderColor #A80036
+}
+skinparam package {
+  BorderColor #555555
+}
+set separator none
+top to bottom direction
+
+package global {
+  class Club
+  class DatosIniciales
+  class Horario
+  class Reloj
+}
+package consola {
+  abstract class ConsolaBase
+  class ConsolaAdministrador
+  class ConsolaEmpleado
+  class ConsolaJugador
+  class Entrada
+  class OpcionMenu
+}
+package persistencia {
+  class ArchivoTexto
+  class Persistencia
+  class PersistenciaAdministracion
+  class PersistenciaComercio
+  class PersistenciaDeportes
+  class PersistenciaInstalaciones
+  class PersistenciaPartidos
+  class PersistenciaPersonas
+  class PersistenciaTorneos
+}
+package personas {
+  class Administrador
+  abstract class Empleado
+  class Entrenador
+  class Fisioterapeuta
+  abstract class Persona
+  abstract class Registrado
+  enum Rol
+  class Socio
+  class Estudiante
+  class Externo
+}
+package deportes {
+  class Academia
+  enum Categoria
+  abstract class Deporte
+  class DeporteConjunto
+  class DeporteIndividual
+  class Equipo
+  class InscripcionAcademia
+  class InscripcionEquipo
+  enum Nivel
+  class Ranking
+  class RegistroRanking
+}
+package competencias {
+  class Competencia
+  enum Fase
+  class FilaPosicion
+  enum FormatoCompetencia
+  class InscripcionCompetencia
+}
+package partidos {
+  class EstadisticaBaloncesto
+  class EstadisticaFutbol
+  class EstadisticaPadel
+  abstract class EstadisticaPartido
+  abstract class EstadisticaRaqueta
+  class EstadisticaTenis
+  class EstadisticaTenisDeMesa
+  class EstadisticaVoleibol
+  enum EstadoPartido
+  abstract class Partido
+  class PartidoCompetencia
+  class PartidoInterno
+  class PartidoPractica
+}
+package instalaciones {
+  interface Actividad
+  abstract class Instalacion
+  class InstalacionConjunto
+  class InstalacionIndividual
+  enum Modalidad
+  class RegistroIngreso
+  class Reserva
+}
+package entrenamiento {
+  enum Asistencia
+  class RegistroEntrenamiento
+  class SesionEntrenamiento
+}
+package comercio {
+  class ArticuloDeportivo
+  class CuentaFidelidad
+  class DetalleVenta
+  abstract class Producto
+  class ProductoCafeteria
+  abstract class Venta
+  class VentaCafeteria
+  class VentaTienda
+}
+package torneos {
+  class BonoDescuento
+  class Encuentro
+  enum EstadoTorneo
+  class ParticipanteTorneo
+  enum Ronda
+  enum TipoTorneo
+  class Torneo
+}
+package administracion {
+  enum EstadoSolicitud
+  class PagoMensualidad
+  class SolicitudCambioTurno
+  class SugerenciaProducto
+  enum TipoPeriodo
+  class Turno
+}
+
+
+
+' ---- capas ----
+ConsolaBase --> Club
+Persistencia --> Club
+DatosIniciales ..> Club : crea
+Club ..> Horario
+
+' ---- personas ----
+Persona <|-- Socio
+Persona <|-- Empleado
+Persona <|-- Administrador
+Persona <|-- Registrado
+Empleado <|-- Entrenador
+Empleado <|-- Fisioterapeuta
+Registrado <|-- Estudiante
+Registrado <|-- Externo
+
+' ---- deportes ----
+Deporte <|-- DeporteConjunto
+Deporte <|-- DeporteIndividual
+DeporteConjunto "1" *-- "0..*" Equipo
+Equipo "1" *-- "0..*" InscripcionEquipo
+DeporteIndividual "1" *-- "1" Academia
+Academia "1" *-- "0..*" InscripcionAcademia
+InscripcionAcademia "1" *-- "1" Ranking
+Ranking "1" *-- "0..*" RegistroRanking
+
+' ---- partidos ----
+Partido <|-- PartidoInterno
+Partido <|-- PartidoCompetencia
+Partido <|-- PartidoPractica
+Partido "1" *-- "0..*" EstadisticaPartido
+EstadisticaPartido <|-- EstadisticaFutbol
+EstadisticaPartido <|-- EstadisticaBaloncesto
+EstadisticaPartido <|-- EstadisticaVoleibol
+EstadisticaPartido <|-- EstadisticaRaqueta
+EstadisticaRaqueta <|-- EstadisticaTenis
+EstadisticaRaqueta <|-- EstadisticaTenisDeMesa
+EstadisticaTenis <|-- EstadisticaPadel
+PartidoInterno --> Equipo
+PartidoCompetencia --> Equipo
+DeporteConjunto "1" o-- "0..*" PartidoInterno
+DeporteIndividual "1" o-- "0..*" PartidoPractica
+
+' ---- competencias ----
+Competencia "1" *-- "0..*" InscripcionCompetencia
+Competencia "1" *-- "0..*" PartidoCompetencia
+Competencia --> DeporteConjunto
+InscripcionCompetencia --> Equipo
+
+' ---- instalaciones ----
+Instalacion <|-- InstalacionIndividual
+Instalacion <|-- InstalacionConjunto
+Actividad <|.. Reserva
+Actividad <|.. PartidoPractica
+Actividad <|.. SesionEntrenamiento
+Reserva --> InstalacionIndividual
+RegistroIngreso --> Instalacion
+Instalacion --> Deporte
+PartidoPractica --> InstalacionIndividual
+
+' ---- entrenamiento ----
+SesionEntrenamiento "1" *-- "0..*" RegistroEntrenamiento
+SesionEntrenamiento --> Instalacion
+
+' ---- comercio ----
+Producto <|-- ArticuloDeportivo
+Producto <|-- ProductoCafeteria
+Venta <|-- VentaTienda
+Venta <|-- VentaCafeteria
+Venta "1" *-- "1..*" DetalleVenta
+DetalleVenta --> Producto
+CuentaFidelidad --> Venta
+Venta --> Persona
+CuentaFidelidad --> Persona
+
+' ---- administracion ----
+SolicitudCambioTurno --> Turno
+Turno --> Empleado
+SugerenciaProducto --> Empleado
+PagoMensualidad --> Socio
+
+' ---- torneos ----
+Torneo "1" *-- "0..*" ParticipanteTorneo
+Torneo "1" *-- "0..*" Encuentro
+Encuentro --> ParticipanteTorneo
+Torneo --> Deporte
+ParticipanteTorneo --> Persona
+ParticipanteTorneo --> Equipo
+BonoDescuento --> Persona
+VentaTienda ..> BonoDescuento
+VentaCafeteria ..> BonoDescuento
+
+' ---- persistencia y consola ----
+Persistencia "1" *-- PersistenciaPersonas
+Persistencia "1" *-- PersistenciaDeportes
+Persistencia "1" *-- PersistenciaInstalaciones
+Persistencia "1" *-- PersistenciaPartidos
+Persistencia "1" *-- PersistenciaComercio
+Persistencia "1" *-- PersistenciaAdministracion
+Persistencia "1" *-- PersistenciaTorneos
+ConsolaBase <|-- ConsolaAdministrador
+ConsolaBase <|-- ConsolaEmpleado
+ConsolaBase <|-- ConsolaJugador
+ConsolaBase "1" *-- "0..*" OpcionMenu
+ConsolaBase --> Entrada
+
+note as NRaiz
+  **Club** (paquete global) es la raíz del dominio y guarda las colecciones
+  raíz: personas, deportes, competencias, instalaciones, reservas, sesiones,
+  ingresos, productos, cuentas de fidelidad, turnos, solicitudes, sugerencias,
+  pagos, torneos y bonos. Sus flechas a cada colección están en el diagrama de Club.
+  Los enums (Categoria, Nivel, Modalidad, Rol, Fase, EstadoPartido, etc.) se
+  muestran dentro de su paquete, sin flechas: son atributos de las clases.
+end note
+NRaiz .. Club
+
+legend right
+  **Cómo leer este diagrama**
+  <|~-- generalización (herencia)
+  <|~.. realización (implementa una interface)
+  *~-- composición     o~-- agregación
+  ~--> asociación     ..> dependencia (usa)
+endlegend
+
+
+
+' ---- flechas hacia personas ----
+InscripcionEquipo --> Socio
+InscripcionAcademia --> Socio
+PartidoPractica --> Persona
+Reserva --> Socio
+RegistroIngreso --> Socio
+SesionEntrenamiento --> Entrenador
+RegistroEntrenamiento --> Socio
+' ---- solo para ordenar los paquetes en filas ----
+Club -[hidden]-> SolicitudCambioTurno
+Club -[hidden]-> Persona
+Club -[hidden]-> Venta
+Club -[hidden]-> Torneo
+Turno -[hidden]-> Competencia
+Persona -[hidden]-> Instalacion
+Persona -[hidden]-> Equipo
+Torneo -[hidden]-> Partido
+Producto -[hidden]-> SesionEntrenamiento
+@enduml

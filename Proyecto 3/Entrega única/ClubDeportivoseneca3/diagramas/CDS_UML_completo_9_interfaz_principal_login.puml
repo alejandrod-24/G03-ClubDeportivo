@@ -1,0 +1,207 @@
+@startuml
+' ============================================================
+' Club Deportivo Séneca (CDS) - Diseño completo: interfaz (principal y login)
+' Proyecto 3 - Entrega única. Generado a partir del código del proyecto.
+' Los programas de prueba (paquete pruebas) y los toString() no se dibujan.
+' ============================================================
+!pragma layout smetana
+title Club Deportivo Séneca - Diseño completo: interfaz (principal y login)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor<<externa>> #F4F4F4
+  BorderColor<<externa>> #AAAAAA
+  FontColor<<externa>> #888888
+  StereotypeFontColor<<externa>> #AAAAAA
+}
+hide <<externa>> members
+set separator none
+
+package interfaz.login {
+  class PanelLogin {
+    - {static} ENTRAR : String = "entrar"
+    - {static} REGISTRARSE : String = "registrarse"
+    - ventana : VentanaLogin {readOnly}
+    - textoLogin : JTextField
+    - contrasena : JPasswordField
+    - btnLogin : JButton
+    - btnRegistro : JButton
+    + PanelLogin(ventana : VentanaLogin)
+    + actionPerformed(e : ActionEvent) : void
+  }
+  class VentanaLogin {
+    - club : Club {readOnly}
+    - persistencia : Persistencia {readOnly}
+    - pLogin : PanelLogin
+    - pReloj : PanelReloj
+    - ventanaRegistro : VentanaRegistro
+    + VentanaLogin(club : Club, persistencia : Persistencia)
+    + iniciarSesion(login : String, password : String) : void
+    - abrirVentanaDelRol(usuario : Persona) : void
+    + mostrarVentanaRegistro() : void
+    + volver() : void
+    + guardar() : void
+    + getClub() : Club
+    + getPersistencia() : Persistencia
+    + {static} main(args : String[]) : void
+  }
+  class VentanaRegistro {
+    - {static} REGISTRAR : String = "registrar"
+    - {static} CANCELAR : String = "cancelar"
+    - ventanaLogin : VentanaLogin {readOnly}
+    - textoNombre : JTextField
+    - textoCorreo : JTextField
+    - textoContrasena : JPasswordField
+    + VentanaRegistro(ventanaLogin : VentanaLogin)
+    + actionPerformed(e : ActionEvent) : void
+  }
+}
+package interfaz.principal {
+  interface Actualizable {
+    + actualizar() : void
+  }
+  class PanelEncabezado {
+    - {static} CERRAR_SESION : String = "cerrarSesion"
+    - ventana : VentanaPrincipal {readOnly}
+    - btnLogout : JButton
+    + PanelEncabezado(ventana : VentanaPrincipal, nombre : String)
+    + actionPerformed(e : ActionEvent) : void
+  }
+  class PanelMenu {
+    - ventana : VentanaPrincipal {readOnly}
+    + PanelMenu(ventana : VentanaPrincipal)
+    + agregarSeccion(nombre : String) : void
+    + agregarBoton(nombrePantalla : String) : void
+    + actionPerformed(e : ActionEvent) : void
+  }
+  class PanelReloj {
+    - {static} CAMBIAR : String = "cambiar"
+    - {static} AVANZAR_DIAS : String = "Avanzar días"
+    - {static} AVANZAR_HORAS : String = "Avanzar horas"
+    - {static} FIJAR : String = "Fijar fecha y hora"
+    - {static} RESTABLECER : String = "Volver a la hora real"
+    - ventana : JFrame {readOnly}
+    - etiquetaFecha : JLabel
+    - btnCambiar : JButton
+    + PanelReloj(ventana : JFrame)
+    + actualizar() : void
+    + actionPerformed(e : ActionEvent) : void
+  }
+  abstract class VentanaPrincipal {
+    # club : Club {readOnly}
+    # usuario : Persona {readOnly}
+    - ventanaLogin : VentanaLogin {readOnly}
+    - pEncabezado : PanelEncabezado
+    - pMenu : PanelMenu
+    - pContenido : JPanel
+    - pReloj : PanelReloj
+    - carta : CardLayout
+    - primerPanel : String
+    - panelActual : String
+    - paneles : Map<String, JPanel>
+    # VentanaPrincipal(ventanaLogin : VentanaLogin, nombre : String)
+    # agregarPanel(nombre : String, panel : JPanel) : void
+    # {abstract} armarPaneles() : void
+    + iniciar() : void
+    # agregarSeccion(nombre : String) : void
+    + mostrarPanel(nombre : String) : void
+    + actualizarPanelActual() : void
+    + getClub() : Club
+    + getUsuario() : Persona
+    + guardar() : void
+    + cerrarSesion() : void
+    + mostrarMensaje(mensaje : String) : void
+    + mostrarError(mensaje : String) : void
+    # getReloj() : PanelReloj
+    # getContenido() : JPanel
+    # getEncabezado() : PanelEncabezado
+  }
+}
+package global {
+  class Club <<externa>>
+  class Reloj <<externa>>
+}
+package interfaz.administrador {
+  class VentanaAdministrador <<externa>>
+}
+package interfaz.comun {
+  class Formulario <<externa>>
+}
+package interfaz.empleado {
+  class VentanaEmpleado <<externa>>
+}
+package interfaz.jugador {
+  class VentanaJugador <<externa>>
+}
+package persistencia {
+  class Persistencia <<externa>>
+}
+package personas {
+  class Administrador <<externa>>
+  abstract class Empleado <<externa>>
+  abstract class Persona <<externa>>
+  abstract class Registrado <<externa>>
+  enum Rol <<externa>>
+  class Socio <<externa>>
+}
+package java.awt.event {
+  interface ActionListener <<externa>>
+}
+package javax.swing {
+  class JFrame <<externa>>
+  class JPanel <<externa>>
+}
+JPanel <|-- PanelLogin
+ActionListener <|.. PanelLogin
+PanelLogin --> "1" VentanaLogin : ventana
+JFrame <|-- VentanaLogin
+VentanaLogin --> "1" Club : club
+VentanaLogin --> "1" Persistencia : persistencia
+VentanaLogin --> "1" PanelLogin : pLogin
+VentanaLogin --> "1" PanelReloj : pReloj
+VentanaLogin --> "1" VentanaRegistro : ventanaRegistro
+VentanaLogin ..> VentanaAdministrador : abre
+VentanaLogin ..> VentanaEmpleado : abre
+VentanaLogin ..> VentanaJugador : abre
+VentanaLogin ..> Administrador
+VentanaLogin ..> Empleado
+VentanaLogin ..> Persona
+VentanaLogin ..> Registrado
+VentanaLogin ..> Socio
+JFrame <|-- VentanaRegistro
+ActionListener <|.. VentanaRegistro
+VentanaRegistro --> "1" VentanaLogin : ventanaLogin
+VentanaRegistro ..> Persona
+VentanaRegistro ..> Club
+VentanaRegistro ..> Formulario
+JPanel <|-- PanelEncabezado
+ActionListener <|.. PanelEncabezado
+PanelEncabezado --> "1" VentanaPrincipal : ventana
+PanelEncabezado ..> Persona
+PanelEncabezado ..> Rol
+JPanel <|-- PanelMenu
+ActionListener <|.. PanelMenu
+PanelMenu --> "1" VentanaPrincipal : ventana
+JPanel <|-- PanelReloj
+ActionListener <|.. PanelReloj
+PanelReloj ..> Reloj
+PanelReloj ..> Formulario
+JFrame <|-- VentanaPrincipal
+VentanaPrincipal --> "1" Club : club
+VentanaPrincipal --> "1" Persona : usuario
+VentanaPrincipal --> "1" VentanaLogin : ventanaLogin
+VentanaPrincipal --> "1" PanelEncabezado : pEncabezado
+VentanaPrincipal --> "1" PanelMenu : pMenu
+VentanaPrincipal --> "1" PanelReloj : pReloj
+legend right
+  **Cómo leer este diagrama**
+  ~-- asociación (~--> navegable en un sentido)
+  *~-- composición
+  <|~-- generalización (herencia)
+  <|.. realización (implementa una interface)
+  ..> dependencia (usa)
+  En gris: clases de otros diagramas o de Swing.
+endlegend
+@enduml

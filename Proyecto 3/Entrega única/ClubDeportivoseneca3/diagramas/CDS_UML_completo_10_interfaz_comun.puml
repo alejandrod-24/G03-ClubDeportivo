@@ -1,0 +1,310 @@
+@startuml
+' ============================================================
+' Club Deportivo Séneca (CDS) - Diseño completo: interfaz (pantallas comunes)
+' Proyecto 3 - Entrega única. Generado a partir del código del proyecto.
+' Los programas de prueba (paquete pruebas) y los toString() no se dibujan.
+' ============================================================
+!pragma layout smetana
+title Club Deportivo Séneca - Diseño completo: interfaz (pantallas comunes)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor<<externa>> #F4F4F4
+  BorderColor<<externa>> #AAAAAA
+  FontColor<<externa>> #888888
+  StereotypeFontColor<<externa>> #AAAAAA
+}
+hide <<externa>> members
+set separator none
+
+package interfaz.comun {
+  class Formulario {
+    + Formulario()
+    + {static} boton(texto : String, comando : String, oyente : ActionListener) : JButton
+    + {static} campos() : JPanel
+    + {static} agregar(campos : JPanel, etiqueta : String, componente : JComponent) : void
+    + {static} caja(titulo : String, campos : JPanel, botones : JButton...) : JPanel
+    + {static} columna(cajas : JPanel...) : JScrollPane
+    + {static} areaResultados() : JTextArea
+    + {static} textoDe(titulo : String, lista : List<?>) : String
+    + {static} textoONulo(texto : String) : String
+    + {static} leerFecha(texto : String) : LocalDate
+    + {static} leerHora(texto : String) : LocalTime
+    + {static} leerEntero(texto : String, campo : String) : int
+    + {static} leerEntero(texto : String, campo : String, porDefecto : int) : int
+    + {static} leerMonto(texto : String, campo : String) : long
+    + {static} leerLista(texto : String) : List<String>
+  }
+  class PanelBotonesTorneoAdmin {
+    - {static} CREAR : String = "crear"
+    - {static} INICIAR : String = "iniciar"
+    - {static} REGISTRAR_RESULTADO : String = "registrarResultado"
+    - {static} ENTREGAR_PREMIOS : String = "entregarPremios"
+    - ventana : VentanaAdministrador {readOnly}
+    - pTorneos : PanelTorneos {readOnly}
+    + PanelBotonesTorneoAdmin(ventana : VentanaAdministrador, pTorneos : PanelTorneos)
+    + actionPerformed(e : ActionEvent) : void
+    - registrarResultado() : void
+    - terminar(mensaje : String) : void
+  }
+  class PanelBotonesTorneoEntrenador {
+    - {static} INSCRIBIR_EQUIPO : String = "inscribirEquipo"
+    - {static} RETIRAR_EQUIPO : String = "retirarEquipo"
+    - ventana : VentanaPrincipal {readOnly}
+    - pTorneos : PanelTorneos {readOnly}
+    - comboDeporte : JComboBox<String>
+    - textoEquipo : JTextField
+    + PanelBotonesTorneoEntrenador(ventana : VentanaPrincipal, pTorneos : PanelTorneos)
+    + actionPerformed(e : ActionEvent) : void
+    - terminar(mensaje : String) : void
+  }
+  class PanelBotonesTorneoJugador {
+    - {static} INSCRIBIRSE : String = "inscribirse"
+    - {static} INSCRIBIR_PAREJA : String = "inscribirPareja"
+    - {static} SALIRSE : String = "salirse"
+    - ventana : VentanaPrincipal {readOnly}
+    - pTorneos : PanelTorneos {readOnly}
+    + PanelBotonesTorneoJugador(ventana : VentanaPrincipal, pTorneos : PanelTorneos)
+    + actionPerformed(e : ActionEvent) : void
+    - terminar(mensaje : String) : void
+  }
+  class PanelCompra {
+    - {static} AGREGAR : String = "agregar"
+    - {static} QUITAR : String = "quitar"
+    - {static} PAGAR : String = "pagar"
+    - {static} SIN_BONO : String = "Sin bono"
+    - ventana : VentanaPrincipal {readOnly}
+    - tienda : boolean {readOnly}
+    - permiteCodigo : boolean {readOnly}
+    - modeloCatalogo : DefaultListModel<Producto>
+    - listaCatalogo : JList<Producto>
+    - textoCantidad : JTextField
+    - carrito : Map<String, Integer>
+    - modeloCarrito : DefaultListModel<String>
+    - listaCarrito : JList<String>
+    - comboBono : JComboBox<String>
+    - textoCodigo : JTextField
+    - textoPuntos : JTextField
+    - textoPropina : JTextField
+    - areaRecibo : JTextArea
+    + PanelCompra(ventana : VentanaPrincipal, tienda : boolean, permiteCodigo : boolean)
+    + actualizar() : void
+    - mostrarCarrito() : void
+    + actionPerformed(e : ActionEvent) : void
+    - agregar() : void
+    - pagar() : void
+  }
+  class PanelConsultas {
+    - {static} EQUIPOS : String = "equipos"
+    - {static} CALENDARIO_EQUIPO : String = "calendarioEquipo"
+    - {static} COMPETENCIA : String = "competencia"
+    - {static} CATALOGOS : String = "catalogos"
+    - {static} CAMBIAR_CONTRASENA : String = "cambiarContrasena"
+    - ventana : VentanaPrincipal {readOnly}
+    - areaResultados : JTextArea
+    - textoDeporteEquipos : JTextField
+    - textoDeporteCalendario : JTextField
+    - textoEquipoCalendario : JTextField
+    - textoNombreCompetencia : JTextField
+    - textoTemporada : JTextField
+    - passwordActual : JPasswordField
+    - passwordNueva : JPasswordField
+    + PanelConsultas(ventana : VentanaPrincipal)
+    - textoDe(titulo : String, lista : List<?>) : String
+    - mostrarResultados(titulo : String, lista : List<?>) : void
+    + actualizar() : void
+    + actionPerformed(e : ActionEvent) : void
+  }
+  class PanelLlaves {
+    - {static} MARGEN : int = 20
+    - {static} ANCHO : int = 190
+    - {static} ALTO : int = 44
+    - {static} ESPACIO_HORIZONTAL : int = 50
+    - {static} ESPACIO_VERTICAL : int = 20
+    - {static} ALTO_TITULO : int = 20
+    - torneo : Torneo
+    - seleccionado : Encuentro
+    - dibujados : List<Encuentro>
+    - rectangulos : List<Rectangle>
+    + PanelLlaves()
+    + setTorneo(torneo : Torneo) : void
+    + getTorneo() : Torneo
+    + getSeleccionado() : Encuentro
+    - calcularPosiciones() : void
+    # paintComponent(g : Graphics) : void
+    - dibujarLineas(g : Graphics) : void
+    - buscarPadre(i : int) : Rectangle
+    - primeroDe(ronda : Ronda) : Encuentro
+    - cuantosEn(ronda : Ronda) : int
+    - dibujarEncuentro(g : Graphics, e : Encuentro, r : Rectangle) : void
+    - dibujarRival(g : Graphics, e : Encuentro, p : ParticipanteTorneo, x : int, y : int) : void
+    + mouseClicked(e : MouseEvent) : void
+    + mousePressed(e : MouseEvent) : void
+    + mouseReleased(e : MouseEvent) : void
+    + mouseEntered(e : MouseEvent) : void
+    + mouseExited(e : MouseEvent) : void
+  }
+  class PanelPuntosYBonos {
+    - {static} PUNTOS : String = "puntos"
+    - {static} BONOS : String = "bonos"
+    - {static} CODIGO_DESCUENTO : String = "codigoDescuento"
+    - {static} TERMINE_BEBIDA : String = "termineBebida"
+    - ventana : VentanaPrincipal {readOnly}
+    - areaResultados : JTextArea
+    + PanelPuntosYBonos(ventana : VentanaPrincipal)
+    + actualizar() : void
+    + actionPerformed(e : ActionEvent) : void
+  }
+  class PanelTorneos {
+    - {static} FILTRAR : String = "filtrar"
+    - {static} TODOS : String = "Todos"
+    - ventana : VentanaPrincipal {readOnly}
+    - pLlaves : PanelLlaves
+    - comboFiltro : JComboBox<String>
+    - modeloTorneos : DefaultListModel<Torneo>
+    - listaTorneos : JList<Torneo>
+    - areaHistorial : JTextArea
+    - zonaBotones : JPanel
+    + PanelTorneos(ventana : VentanaPrincipal)
+    + setPanelBotones(botones : JPanel) : void
+    + actualizar() : void
+    - mostrarTorneo(torneo : Torneo) : void
+    + getSeleccionado() : Torneo
+    + getLlaves() : PanelLlaves
+    + actionPerformed(e : ActionEvent) : void
+    + valueChanged(e : ListSelectionEvent) : void
+  }
+}
+package comercio {
+  class ArticuloDeportivo <<externa>>
+  abstract class Producto <<externa>>
+  class ProductoCafeteria <<externa>>
+  abstract class Venta <<externa>>
+}
+package competencias {
+  class Competencia <<externa>>
+}
+package deportes {
+  class DeporteConjunto <<externa>>
+  class Equipo <<externa>>
+}
+package global {
+  class Club <<externa>>
+  class Reloj <<externa>>
+}
+package interfaz.administrador {
+  class VentanaAdministrador <<externa>>
+}
+package interfaz.principal {
+  interface Actualizable <<externa>>
+  abstract class VentanaPrincipal <<externa>>
+}
+package partidos {
+  abstract class Partido <<externa>>
+}
+package personas {
+  abstract class Empleado <<externa>>
+  abstract class Persona <<externa>>
+  class Socio <<externa>>
+}
+package java.awt.event {
+  interface ActionListener <<externa>>
+  interface MouseListener <<externa>>
+}
+package javax.swing {
+  class JPanel <<externa>>
+}
+package javax.swing.event {
+  interface ListSelectionListener <<externa>>
+}
+package torneos {
+  class BonoDescuento <<externa>>
+  class Encuentro <<externa>>
+  enum EstadoTorneo <<externa>>
+  class ParticipanteTorneo <<externa>>
+  enum Ronda <<externa>>
+  class Torneo <<externa>>
+}
+Formulario ..> Reloj
+JPanel <|-- PanelBotonesTorneoAdmin
+ActionListener <|.. PanelBotonesTorneoAdmin
+PanelBotonesTorneoAdmin --> "1" VentanaAdministrador : ventana
+PanelBotonesTorneoAdmin --> "1" PanelTorneos : pTorneos
+PanelBotonesTorneoAdmin ..> Encuentro
+PanelBotonesTorneoAdmin ..> Torneo
+PanelBotonesTorneoAdmin ..> Club
+PanelBotonesTorneoAdmin ..> Formulario
+JPanel <|-- PanelBotonesTorneoEntrenador
+ActionListener <|.. PanelBotonesTorneoEntrenador
+PanelBotonesTorneoEntrenador --> "1" VentanaPrincipal : ventana
+PanelBotonesTorneoEntrenador --> "1" PanelTorneos : pTorneos
+PanelBotonesTorneoEntrenador ..> DeporteConjunto
+PanelBotonesTorneoEntrenador ..> ParticipanteTorneo
+PanelBotonesTorneoEntrenador ..> Torneo
+PanelBotonesTorneoEntrenador ..> Club
+PanelBotonesTorneoEntrenador ..> Formulario
+JPanel <|-- PanelBotonesTorneoJugador
+ActionListener <|.. PanelBotonesTorneoJugador
+PanelBotonesTorneoJugador --> "1" VentanaPrincipal : ventana
+PanelBotonesTorneoJugador --> "1" PanelTorneos : pTorneos
+PanelBotonesTorneoJugador ..> ParticipanteTorneo
+PanelBotonesTorneoJugador ..> Torneo
+PanelBotonesTorneoJugador ..> Club
+PanelBotonesTorneoJugador ..> Formulario
+JPanel <|-- PanelCompra
+ActionListener <|.. PanelCompra
+Actualizable <|.. PanelCompra
+PanelCompra --> "1" VentanaPrincipal : ventana
+PanelCompra ..> Producto
+PanelCompra ..> Venta
+PanelCompra ..> BonoDescuento
+PanelCompra ..> Club
+PanelCompra ..> Formulario
+JPanel <|-- PanelConsultas
+ActionListener <|.. PanelConsultas
+Actualizable <|.. PanelConsultas
+PanelConsultas --> "1" VentanaPrincipal : ventana
+PanelConsultas ..> ArticuloDeportivo
+PanelConsultas ..> ProductoCafeteria
+PanelConsultas ..> Competencia
+PanelConsultas ..> Equipo
+PanelConsultas ..> Partido
+PanelConsultas ..> Club
+JPanel <|-- PanelLlaves
+MouseListener <|.. PanelLlaves
+PanelLlaves --> "1" Torneo : torneo
+PanelLlaves --> "1" Encuentro : seleccionado
+PanelLlaves --> "0..*" Encuentro : dibujados
+PanelLlaves ..> ParticipanteTorneo
+PanelLlaves ..> Ronda
+JPanel <|-- PanelPuntosYBonos
+ActionListener <|.. PanelPuntosYBonos
+Actualizable <|.. PanelPuntosYBonos
+PanelPuntosYBonos --> "1" VentanaPrincipal : ventana
+PanelPuntosYBonos ..> Empleado
+PanelPuntosYBonos ..> Persona
+PanelPuntosYBonos ..> Socio
+PanelPuntosYBonos ..> Club
+PanelPuntosYBonos ..> Formulario
+JPanel <|-- PanelTorneos
+ActionListener <|.. PanelTorneos
+ListSelectionListener <|.. PanelTorneos
+Actualizable <|.. PanelTorneos
+PanelTorneos --> "1" VentanaPrincipal : ventana
+PanelTorneos --> "1" PanelLlaves : pLlaves
+PanelTorneos ..> Torneo
+PanelTorneos ..> EstadoTorneo
+PanelTorneos ..> Club
+PanelTorneos ..> Formulario
+legend right
+  **Cómo leer este diagrama**
+  ~-- asociación (~--> navegable en un sentido)
+  *~-- composición
+  <|~-- generalización (herencia)
+  <|.. realización (implementa una interface)
+  ..> dependencia (usa)
+  En gris: clases de otros diagramas o de Swing.
+endlegend
+@enduml

@@ -1,0 +1,326 @@
+@startuml
+' ============================================================
+' Club Deportivo Séneca (CDS) - Diseño completo: interfaz (administrador)
+' Proyecto 3 - Entrega única. Generado a partir del código del proyecto.
+' Los programas de prueba (paquete pruebas) y los toString() no se dibujan.
+' ============================================================
+!pragma layout smetana
+title Club Deportivo Séneca - Diseño completo: interfaz (administrador)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor<<externa>> #F4F4F4
+  BorderColor<<externa>> #AAAAAA
+  FontColor<<externa>> #888888
+  StereotypeFontColor<<externa>> #AAAAAA
+}
+hide <<externa>> members
+set separator none
+
+package interfaz.administrador {
+  class PanelDeportesEInstalaciones {
+    - {static} CREAR_EQUIPO : String = "crearEquipo"
+    - {static} BAJA_EQUIPO : String = "bajaEquipo"
+    - {static} CREAR_INSTALACION : String = "crearInstalacion"
+    - {static} EDITAR_INSTALACION : String = "editarInstalacion"
+    - {static} DESACTIVAR_INSTALACION : String = "desactivarInstalacion"
+    - {static} CREAR_COMPETENCIA : String = "crearCompetencia"
+    - {static} FINALIZAR_COMPETENCIA : String = "finalizarCompetencia"
+    - {static} CERROS : String = "Torneo de los Cerros"
+    - {static} ASCUN : String = "ASCUN"
+    - ventana : VentanaAdministrador {readOnly}
+    - textoDeporteEquipo : JTextField
+    - textoNombreEquipo : JTextField
+    - comboCategoriaEquipo : JComboBox<Categoria>
+    - textoCupoEquipo : JTextField
+    - textoCodigoInstalacion : JTextField
+    - textoNombreInstalacion : JTextField
+    - textoDeporteInstalacion : JTextField
+    - textoCapacidad : JTextField
+    - checkTechada : JCheckBox
+    - comboTipoCompetencia : JComboBox<String>
+    - textoNombreCompetencia : JTextField
+    - textoTemporada : JTextField
+    - textoDeporteCompetencia : JTextField
+    - comboCategoriaCompetencia : JComboBox<Categoria>
+    - textoInstituciones : JTextField
+    + PanelDeportesEInstalaciones(ventana : VentanaAdministrador)
+    + actionPerformed(e : ActionEvent) : void
+    - confirmar(pregunta : String) : boolean
+    - terminar(mensaje : String) : void
+  }
+  class PanelInventario {
+    - {static} CREAR_ARTICULO : String = "crearArticulo"
+    - {static} CREAR_PRODUCTO_CAFETERIA : String = "crearProductoCafeteria"
+    - {static} CAMBIAR_PRECIO : String = "cambiarPrecio"
+    - {static} DESACTIVAR_PRODUCTO : String = "desactivarProducto"
+    - {static} REABASTECER : String = "reabastecer"
+    - {static} MOVER : String = "mover"
+    - {static} APROBAR_SUGERENCIA : String = "aprobarSugerencia"
+    - {static} RECHAZAR_SUGERENCIA : String = "rechazarSugerencia"
+    - ventana : VentanaAdministrador {readOnly}
+    - textoNombreArticulo : JTextField
+    - textoCategoriaArticulo : JTextField
+    - textoPrecioArticulo : JTextField
+    - textoNombreCafeteria : JTextField
+    - textoPrecioCafeteria : JTextField
+    - checkBebidaCaliente : JCheckBox
+    - textoAlergenos : JTextField
+    - textoProducto : JTextField
+    - textoNuevoPrecio : JTextField
+    - textoArticuloExistencias : JTextField
+    - textoCantidad : JTextField
+    - textoOrigen : JTextField
+    - textoDestino : JTextField
+    - areaInventario : JTextArea
+    - modeloSugerencias : DefaultListModel<SugerenciaProducto>
+    - listaSugerencias : JList<SugerenciaProducto>
+    + PanelInventario(ventana : VentanaAdministrador)
+    + actualizar() : void
+    + actionPerformed(e : ActionEvent) : void
+    - sugerenciaEscogida() : SugerenciaProducto
+    - terminar(mensaje : String) : void
+  }
+  class PanelPersonas {
+    - {static} CREAR_SOCIO : String = "crearSocio"
+    - {static} CREAR_ENTRENADOR : String = "crearEntrenador"
+    - {static} CREAR_FISIOTERAPEUTA : String = "crearFisioterapeuta"
+    - {static} DAR_DE_BAJA : String = "darDeBaja"
+    - {static} RESTABLECER_CONTRASENA : String = "restablecerContrasena"
+    - ventana : VentanaAdministrador {readOnly}
+    - textoNombre : JTextField
+    - textoLogin : JTextField
+    - textoContrasena : JTextField
+    - textoFechaNacimiento : JTextField
+    - textoNombreEmpleado : JTextField
+    - textoLoginEmpleado : JTextField
+    - textoContrasenaEmpleado : JTextField
+    - textoLoginCuenta : JTextField
+    - textoNuevaContrasena : JTextField
+    - modeloPersonas : DefaultListModel<Persona>
+    - listaPersonas : JList<Persona>
+    + PanelPersonas(ventana : VentanaAdministrador)
+    + actualizar() : void
+    + actionPerformed(e : ActionEvent) : void
+    - terminar(mensaje : String) : void
+    + valueChanged(e : ListSelectionEvent) : void
+  }
+  class PanelReportes {
+    - {static} HISTORIAL_RESERVAS : String = "historialReservas"
+    - {static} HISTORIAL_PARTIDOS : String = "historialPartidos"
+    - {static} HISTORIAL_SESIONES : String = "historialSesiones"
+    - {static} REPORTE_VENTAS : String = "reporteVentas"
+    - {static} REPORTE_ASISTENCIAS : String = "reporteAsistencias"
+    - {static} REPORTE_RESULTADOS : String = "reporteResultados"
+    - {static} REPORTE_RANKINGS : String = "reporteRankings"
+    - ventana : VentanaAdministrador {readOnly}
+    - textoDeporte : JTextField
+    - textoDesdeHistorial : JTextField
+    - textoHastaHistorial : JTextField
+    - textoInstalacion : JTextField
+    - textoLogin : JTextField
+    - textoDesdeReporte : JTextField
+    - textoHastaReporte : JTextField
+    - comboPeriodo : JComboBox<TipoPeriodo>
+    - areaResultado : JTextArea
+    + PanelReportes(ventana : VentanaAdministrador)
+    + actionPerformed(e : ActionEvent) : void
+    - mostrar(texto : String) : void
+    - deporte() : String
+    - instalacion() : String
+    - login() : String
+    - desdeHistorial() : LocalDate
+    - fechaOpcional(texto : String) : LocalDate
+    - hastaHistorial() : LocalDate
+    - desdeReporte() : LocalDate
+    - hastaReporte() : LocalDate
+  }
+  class PanelTurnos {
+    - {static} ASIGNAR_TURNO : String = "asignarTurno"
+    - {static} APROBAR_SOLICITUD : String = "aprobarSolicitud"
+    - {static} RECHAZAR_SOLICITUD : String = "rechazarSolicitud"
+    - ventana : VentanaAdministrador {readOnly}
+    - textoEmpleado : JTextField
+    - comboDia : JComboBox<DayOfWeek>
+    - textoInicio : JTextField
+    - textoFin : JTextField
+    - modeloTurnos : DefaultListModel<Turno>
+    - modeloSolicitudes : DefaultListModel<SolicitudCambioTurno>
+    - listaSolicitudes : JList<SolicitudCambioTurno>
+    + PanelTurnos(ventana : VentanaAdministrador)
+    + actualizar() : void
+    + actionPerformed(e : ActionEvent) : void
+    - solicitudSeleccionada() : SolicitudCambioTurno
+    - terminar(mensaje : String) : void
+  }
+  class VentanaAdministrador {
+    - ventanaCrearTorneo : VentanaCrearTorneo
+    + VentanaAdministrador(ventanaLogin : VentanaLogin)
+    # armarPaneles() : void
+    + mostrarVentanaCrearTorneo(pTorneos : PanelTorneos) : void
+  }
+  class VentanaCrearTorneo {
+    - {static} CREAR : String = "crear"
+    - {static} CANCELAR : String = "cancelar"
+    - {static} CAMBIO : String = "cambio"
+    - ventana : VentanaAdministrador {readOnly}
+    - pTorneos : PanelTorneos {readOnly}
+    - comboDeporte : JComboBox<String>
+    - comboCategoria : JComboBox<Categoria>
+    - comboNivel : JComboBox<Nivel>
+    - comboModalidad : JComboBox<Modalidad>
+    - comboTipo : JComboBox<TipoTorneo>
+    - textoCupos : JTextField
+    - textoFecha : JTextField
+    - textoBono : JTextField
+    - textoTarifa : JTextField
+    - textoPremio : JTextField
+    + VentanaCrearTorneo(ventana : VentanaAdministrador, pTorneos : PanelTorneos)
+    - esIndividual() : boolean
+    - habilitarCampos() : void
+    - crear() : void
+    + actionPerformed(e : ActionEvent) : void
+  }
+}
+package administracion {
+  enum EstadoSolicitud <<externa>>
+  class SolicitudCambioTurno <<externa>>
+  class SugerenciaProducto <<externa>>
+  enum TipoPeriodo <<externa>>
+  class Turno <<externa>>
+}
+package comercio {
+  abstract class Producto <<externa>>
+}
+package competencias {
+  class Competencia <<externa>>
+}
+package deportes {
+  enum Categoria <<externa>>
+  abstract class Deporte <<externa>>
+  class DeporteIndividual <<externa>>
+  class Equipo <<externa>>
+  enum Nivel <<externa>>
+}
+package global {
+  class Club <<externa>>
+  class Reloj <<externa>>
+}
+package instalaciones {
+  abstract class Instalacion <<externa>>
+  enum Modalidad <<externa>>
+  class Reserva <<externa>>
+}
+package interfaz.comun {
+  class Formulario <<externa>>
+  class PanelBotonesTorneoAdmin <<externa>>
+  class PanelConsultas <<externa>>
+  class PanelTorneos <<externa>>
+}
+package interfaz.graficas {
+  class PanelGraficas <<externa>>
+}
+package interfaz.principal {
+  interface Actualizable <<externa>>
+  abstract class VentanaPrincipal <<externa>>
+}
+package partidos {
+  abstract class Partido <<externa>>
+}
+package personas {
+  abstract class Persona <<externa>>
+}
+package java.awt.event {
+  interface ActionListener <<externa>>
+}
+package javax.swing {
+  class JFrame <<externa>>
+  class JPanel <<externa>>
+}
+package javax.swing.event {
+  interface ListSelectionListener <<externa>>
+}
+package torneos {
+  enum TipoTorneo <<externa>>
+  class Torneo <<externa>>
+}
+JPanel <|-- PanelDeportesEInstalaciones
+ActionListener <|.. PanelDeportesEInstalaciones
+PanelDeportesEInstalaciones --> "1" VentanaAdministrador : ventana
+PanelDeportesEInstalaciones ..> Categoria
+PanelDeportesEInstalaciones ..> Competencia
+PanelDeportesEInstalaciones ..> DeporteIndividual
+PanelDeportesEInstalaciones ..> Equipo
+PanelDeportesEInstalaciones ..> Club
+PanelDeportesEInstalaciones ..> Instalacion
+PanelDeportesEInstalaciones ..> Formulario
+JPanel <|-- PanelInventario
+ActionListener <|.. PanelInventario
+Actualizable <|.. PanelInventario
+PanelInventario --> "1" VentanaAdministrador : ventana
+PanelInventario ..> SugerenciaProducto
+PanelInventario ..> EstadoSolicitud
+PanelInventario ..> Producto
+PanelInventario ..> Club
+PanelInventario ..> Formulario
+JPanel <|-- PanelPersonas
+ActionListener <|.. PanelPersonas
+ListSelectionListener <|.. PanelPersonas
+Actualizable <|.. PanelPersonas
+PanelPersonas --> "1" VentanaAdministrador : ventana
+PanelPersonas ..> Persona
+PanelPersonas ..> Club
+PanelPersonas ..> Formulario
+JPanel <|-- PanelReportes
+ActionListener <|.. PanelReportes
+PanelReportes --> "1" VentanaAdministrador : ventana
+PanelReportes ..> TipoPeriodo
+PanelReportes ..> Club
+PanelReportes ..> Reserva
+PanelReportes ..> Partido
+PanelReportes ..> Formulario
+JPanel <|-- PanelTurnos
+ActionListener <|.. PanelTurnos
+Actualizable <|.. PanelTurnos
+PanelTurnos --> "1" VentanaAdministrador : ventana
+PanelTurnos ..> Turno
+PanelTurnos ..> SolicitudCambioTurno
+PanelTurnos ..> Club
+PanelTurnos ..> Formulario
+VentanaPrincipal <|-- VentanaAdministrador
+VentanaAdministrador --> "1" VentanaCrearTorneo : ventanaCrearTorneo
+VentanaAdministrador *-- PanelTorneos
+VentanaAdministrador *-- PanelBotonesTorneoAdmin
+VentanaAdministrador *-- PanelPersonas
+VentanaAdministrador *-- PanelDeportesEInstalaciones
+VentanaAdministrador *-- PanelInventario
+VentanaAdministrador *-- PanelTurnos
+VentanaAdministrador *-- PanelReportes
+VentanaAdministrador *-- PanelGraficas
+VentanaAdministrador *-- PanelConsultas
+JFrame <|-- VentanaCrearTorneo
+ActionListener <|.. VentanaCrearTorneo
+VentanaCrearTorneo --> "1" VentanaAdministrador : ventana
+VentanaCrearTorneo --> "1" PanelTorneos : pTorneos
+VentanaCrearTorneo ..> Categoria
+VentanaCrearTorneo ..> Nivel
+VentanaCrearTorneo ..> Modalidad
+VentanaCrearTorneo ..> TipoTorneo
+VentanaCrearTorneo ..> Deporte
+VentanaCrearTorneo ..> DeporteIndividual
+VentanaCrearTorneo ..> Reloj
+VentanaCrearTorneo ..> Torneo
+VentanaCrearTorneo ..> Club
+VentanaCrearTorneo ..> Formulario
+legend right
+  **Cómo leer este diagrama**
+  ~-- asociación (~--> navegable en un sentido)
+  *~-- composición
+  <|~-- generalización (herencia)
+  <|.. realización (implementa una interface)
+  ..> dependencia (usa)
+  En gris: clases de otros diagramas o de Swing.
+endlegend
+@enduml
